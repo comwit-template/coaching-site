@@ -448,8 +448,8 @@ export function presentOrderDetail(
   return {
     ...presentOrder(order),
     listPriceLabel: formatMoney(order.listPrice),
-    discountLabel: formatMoney(order.discount),
-    couponDiscountLabel: formatMoney(order.couponDiscount),
+    discountLabel: formatWon(order.discount),
+    couponDiscountLabel: formatWon(order.couponDiscount),
     payment: order.payment ? presentPayment(order.payment) : null,
     refunds: order.refunds.map((r) => ({
       id: r.id,

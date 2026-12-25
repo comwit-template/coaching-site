@@ -477,6 +477,16 @@ it("관리자가 신청 없이 환불하고, 끝난 주문에 더 돌려줄 수 
   expect(toss.state.cancelCalls).toBe(2);
 });
 
+it("할인이 없는 주문은 할인과 쿠폰을 「무료」가 아니라 0원으로 적는다", async () => {
+  await addCourse("knit", 48_000, 12);
+  const order = await buy("knit");
+  expect(await view(order.id)).toMatchObject({
+    discountLabel: "0원",
+    couponDiscountLabel: "0원",
+    totalLabel: "48,000원",
+  });
+});
+
 it("다른 손님의 주문은 신청하지 못한다", async () => {
   await addCourse("knit", 48_000, 12);
   const order = await buy("knit");
