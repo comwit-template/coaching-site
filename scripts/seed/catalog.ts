@@ -5,14 +5,16 @@ import { sampleData } from "../../src/lib/sample-course";
 import {
   catalogRepository,
   contentRepository,
+  manuscriptRepository,
   productRepository,
+  proofRepository,
 } from "../../src/server/repository";
 
 export const SEED_OWNER = "sample-seed";
 const EVERYTHING = { search: "", status: "" };
 
 /**
- * 견본 플랫폼이 쓰는 사진. 키는 `/sample/course-writing.svg` 같은 화면 주소에 올릴 폴더를 붙인 것이다.
+ * 견본 플랫폼이 쓰는 사진. 키는 `/sample/course-four.webp` 같은 화면 주소에 올릴 폴더를 붙인 것이다.
  * 같은 그림을 강의와 묶음 상품이 함께 쓰면 폴더마다 한 번씩 올린다(저장 검증이 폴더를 본다).
  */
 export function samplePhotos(): Record<
@@ -21,10 +23,10 @@ export function samplePhotos(): Record<
 > {
   const { courses, instructors, products, banners } = sampleData;
   const groups: [UploadFolder, (ImageAsset | null)[]][] = [
-    ["courses", courses.map((course) => course.thumbnail)],
+    ["courses", courses.flatMap((course) => [course.thumbnail])],
     ["instructors", instructors.map((instructor) => instructor.image)],
     ["products", products.map((product) => product.thumbnail)],
-    ["banners", banners.map((banner) => banner.image)],
+    ["banners", banners.flatMap((banner) => [banner.image, banner.mobileImage])],
   ];
   return Object.fromEntries(
     groups.flatMap(([folder, images]) =>
@@ -40,11 +42,11 @@ export const photoKey = (folder: UploadFolder, image: ImageAsset) =>
   `${folder}:${image.url}`;
 
 /**
- * 견본 분야·강사·강의와 커리큘럼·묶음 상품·배너·공지를 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
+ * 견본 분야·강사·강의와 커리큘럼·묶음 상품·배너·공지·원고·코치 시간을 DB 로 옮긴다. 중간에 멈춰도 다시 실행하면 없는 것만 채운다.
  * 이미 있는 강의와 상품은 덮지 않고, 배너와 공지는 하나라도 있으면 그대로 둔다.
  */
 export async function seedCatalog(photos: Record<string, ImageAsset>) {
-  const { categories, instructors, courses, products, banners, notices } =
+  const { categories, instructors, courses, products, banners, notices, proofs, hours } =
     sampleData;
   const uploaded = (folder: UploadFolder, image: ImageAsset | null) =>
     image && photos[photoKey(folder, image)];
@@ -93,6 +95,8 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
           slug: course.slug,
           categoryId: categoryIds.get(course.categoryId ?? "") ?? null,
           instructorId: instructorIds.get(course.instructorId ?? "") ?? null,
+          sessions: course.sessions,
+          sessionMinutes: course.sessionMinutes,
           summary: course.summary,
           description: course.description,
           thumbnail: uploaded("courses", course.thumbnail),
@@ -161,6 +165,7 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         {
           title: banner.title,
           image: uploaded("banners", banner.image)!,
+          mobileImage: uploaded("banners", banner.mobileImage),
           // 견본 주소의 강의는 slug 이므로 저장된 id 로 바꾼다.
           linkUrl: banner.linkUrl.replace(
             /(?<=^\/courses\/).+$/,
@@ -187,5 +192,12 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         { title, content, pinned, status: "published" },
         SEED_OWNER,
       );
-  return { added, bannersKept, noticesKept };
+
+  // 원고와 코치 시간도 하나라도 있으면 주인이 고친 것으로 보고 그대로 둔다.
+  const proofsKept = (await proofRepository.findAll()).length > 0;
+  if (!proofsKept)
+    for (const { id: _id, ...proof } of proofs) await proofRepository.save(proof, SEED_OWNER);
+  const hoursKept = (await manuscriptRepository.findHours()).weekly.some((times) => times.length > 0);
+  if (!hoursKept) await manuscriptRepository.saveHours(hours, SEED_OWNER);
+  return { added, bannersKept, noticesKept, proofsKept, hoursKept };
 }

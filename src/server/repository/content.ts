@@ -122,9 +122,11 @@ export async function saveBanner(input: BannerInput, actorId: string) {
   return atomic(async (tx, add) => {
     const id = input.id ?? uuid();
     await verifyUploadedImage(tx, input.image, "banners");
+    await verifyUploadedImage(tx, input.mobileImage, "banners");
     const data = {
       title: input.title,
       image: JSON.stringify(input.image),
+      mobileImage: input.mobileImage ? JSON.stringify(input.mobileImage) : null,
       linkUrl: input.linkUrl,
       headline: input.headline,
       text: input.text,

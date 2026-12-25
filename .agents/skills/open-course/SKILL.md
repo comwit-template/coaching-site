@@ -1,18 +1,18 @@
 ---
 name: open-course
-description: Turn the sample course platform into the owner's own. Fits the name, colors, copy, courses, curriculum, instructors, prices and contact details to the business, connects database and storage, copies the categories, instructors, courses with their curriculum, bundles, banners and notices into them, prepares the admin and switches the site to live data. Use when the user sends the setup message with their business details, asks to fit the site to their courses, connect a database or storage, edit courses in the admin, start selling, take real enrolments or logins, or asks why the admin is empty or an enrolment was not received.
+description: Turn the sample writing-coach site into the owner's own. Fits the name, colors, copy, first-screen manuscript, sample corrections, coaching programs with their session counts, short lectures, coach, open hours, keeping period and refund terms to the owner's coaching, connects database and storage, copies all of it into them, prepares the admin and switches the site to live data. Use when the user sends the setup message with their coaching details, asks to fit the site to their coaching, connect a database or storage, correct or return manuscripts in the admin, change open hours, start selling, take real enrolments or logins, or asks why the admin is empty or a manuscript was not received.
 ---
 
-# Open the course platform
+# Open the coaching site
 
 The tables, migrations and admin already exist; only the database and storage are
 not connected. What visitors see now is a sample from `src/lib/sample-course`, and
-their enrolments and progress stay in their own browser. This skill makes that sample
-the owner's platform, then moves it into the database so the owner edits it in the admin.
+the manuscripts they send and their enrolments stay in their own browser. This skill makes that sample
+the owner's site, then moves it into the database so the owner edits it in the admin.
 
 Run it from start to finish.
 
-- The setup message with business details, or "우리 강의에 맞게 바꿔 줘": fit the platform
+- The setup message with business details, or "우리 코칭에 맞게 바꿔 줘": fit the platform
   first (steps 1 to 3), then connect.
 - "DB 연동해줘" or "스토리지 연동해줘" alone: start at step 4 with the sample as it is.
   Copying needs both resources, so say in one sentence that you will connect both.
@@ -23,7 +23,7 @@ Run only the missing steps. Never print environment values.
 
 | Step | Done when |
 | --- | --- |
-| Fitted to the business | `src/lib/site-info.ts` and `src/lib/sample-course/items.ts` hold the owner's details and courses |
+| Fitted to the business | `src/lib/site-info.ts` and `src/lib/sample-course/{items,proofs}.ts` hold the owner's details, programs and manuscripts |
 | Database, storage | `list_cloud_resources` shows both `ready`, and `.env` has `DATABASE_URL` and `COMWIT_STORAGE_PUBLIC_BASE_URL` |
 | Tables and sample | `pnpm seed:catalog` succeeds with 0 new courses (safe to rerun) |
 | Live | `list_envs` has `NEXT_PUBLIC_COURSE_MODE=live` and the last deployment is newer |
@@ -35,16 +35,17 @@ Run only the missing steps. Never print environment values.
    placeholder. If the platform is already live, change it in the admin instead of the
    sample files and skip to what is missing.
 2. **Ask for the blanks once.** One message with everything you still need: the blank
-   lines, legal details for the footer (대표, 사업자등록번호, 통신판매업 번호), a logo,
-   course pictures and instructor photos if they have any, and the admin login ID and
-   password (step 9). Do not ask again for what was given. If the owner says to decide or
+   lines, the phone, email and address, legal details for the footer (대표, 사업자등록번호,
+   통신판매업 번호, and whether the school is registered as 원격학원 or 평생교육시설), a
+   logo, pictures if they have any, how long manuscripts are kept, and
+   the admin login ID and password (step 9). Do not ask again for what was given. If the owner says to decide or
    leaves something open, keep the sample there and list it at the end. Keep working on
    what is already known.
-3. **Fit the platform to the business.** Change every place in the table below, then open
-   the home, the course list, one course with its curriculum, the classroom and the
-   enrolment sheet at 1440px and 390px. No sample name, course or placeholder may remain
-   where the owner gave a real one. While `course-setup` is still installed and the owner
-   asked for a look, shape the screens with that skill first and return here.
+3. **Fit the site to the coaching.** Change every place in the table below, then open the
+   home, `/send`, `/manuscripts`, `/samples`, `/courses`, one program and `/coach` at
+   1440px and 390px. Scroll the first screen to the end and read the corrected text aloud,
+   then send one paragraph to the end. No sample name, text or placeholder may remain where
+   the owner gave a real one.
 4. **Say what will happen.** A database and a public image storage will be created, the
    platform copied in, and the site switched to the real platform at the end. The setup
    message or a request to connect is the approval for the remaining steps, migration
@@ -55,8 +56,8 @@ Run only the missing steps. Never print environment values.
 6. **Create the tables.** Summarize `migrations/`, then run `pnpm drizzle-kit migrate`.
    If the database already holds other tables, stop and ask.
 7. **Copy the platform.** Run `pnpm seed:catalog`. It uploads the pictures and registers
-   the categories, instructors, courses with sections and lessons, bundles, banners and
-   notices. It never overwrites a course the owner edited, and leaves banners and
+   the categories, coach, programs and lectures, bundles, desk photo, notices, first-screen
+   and sample manuscripts and open hours. It never overwrites a course the owner edited, and leaves banners and
    notices alone once any exist, so fitting the platform (step 3) comes before this step.
 8. **Settings.** Put these in the local `.env` and in `upsert_envs`:
    `NEXT_PUBLIC_COURSE_MODE=live`, `APP_URL` and `SITE_URL` (the deployed address in
@@ -78,17 +79,23 @@ certifications; leave out what is unknown and list it at the end.
 
 | What | Where |
 | --- | --- |
-| Name, one-line intro, contact, address, contact hours, business numbers | `src/lib/site-info.ts`. Header, footer, app name and tab titles follow it. |
-| Categories, instructors, courses, sections and lessons, prices, bundles, banners, notices | `src/lib/sample-course/items.ts`. Replace the sample courses; do not mix them with real ones. Empty `bundles` when nothing is sold as a set. A banner's `color` matches the edge of its picture. |
-| Lesson videos | `video` of each lesson: an unlisted YouTube address or a video file address. Without one the lesson shows its text only. |
-| Page titles and words such as 강의 | `courseText` in `src/lib/ui-text.ts` |
-| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--brand`, `--brand-strong`), `theme_color` in `src/app/manifest.ts`. Keep text contrast at 4.5:1 or more. |
-| Pictures | `public/sample/`. Use the owner's pictures and set the size of any that is not 16:9 in `pictureSizes`. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
-| Favicon, share image, sitemap, search listing | The `seo-optimize` skill |
+| Name, one-line intro, contact, address, contact hours, how you meet, periods, refund terms, business and school registration numbers | `src/lib/site-info.ts`. The red imprint, footer, app name and tab titles follow it. Leave `registration` empty when the owner need not register, and never write a number they did not give. |
+| First screen | `hero` and `hero-phone` in `src/lib/sample-course/proofs.ts`. Write a wordy paragraph of up to 200 (phone 120) characters whose corrected text says what this coaching is. `find` must match the text to the space. |
+| Sample corrections | The `sample` items in the same file, two or more, in the kinds of writing the owner works on. Write them new; never use a customer's text without permission. Give every mark a reason a reader can reuse. |
+| Returned example in 내 원고 | `returnedItem` in the same file |
+| Open hours, days off | `hoursItem` in the same file (0 is Sunday). After connecting, 코치 시간 in the admin |
+| Lead time, free first paragraph, keeping period, waiting limit | The constants at the top of `src/lib/manuscript/desk.ts`. If the first paragraph is not free, ask before changing: the send page, `allowanceOf` and its tests depend on it. |
+| Programs, lectures, coach, bundle, desk photo, notices | `src/lib/sample-course/items.ts`. A program has `sessions` and `sessionMinutes` and no lessons; a lecture has lessons. Empty `bundles` when nothing is sold as a set. |
+| Pictures | `public/sample/`, listed in `docs/photos.md`; the ones that belong to nothing else are in `src/lib/site-photos.ts`. Set the size of any that is not 3:2 in `pictureSizes`. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
+| Margin notes on the first screen | `memos` in `src/services/app/page/home/manuscript-hero.tsx`, two short lines each |
+| How the coach works | `src/services/app/page/coach/index.tsx`, the steps in `src/services/app/page/courses/index.tsx` |
+| Page titles | `siteText` in `src/lib/ui-text.ts`. A title is set in cells, so keep it under ten letters |
+| Colors | The project theme `:root` at the top of `src/app/globals.css` (`--paper`, `--rule`, `--red`, `--ink`, `--pen`), `theme_color` in `src/app/manifest.ts`. Keep text contrast at 4.5:1 or more. |
+| App icon and share image | `docs/brand/icon.html` and `docs/brand/og.html` say how to make them; `pnpm brand:icons <square picture>` |
 
 Tests and stories read the sample, so they follow these changes. If one fails after the
 change, the sample broke a rule (a banner or bundle pointing to a missing course, a
-missing picture, a course without lessons); fix the sample, not the test.
+missing picture, a course with neither sessions nor lessons, a mark on words that are not in the text); fix the sample, not the test.
 
 ## If something fails
 
@@ -102,14 +109,17 @@ missing picture, a course without lessons); fix the sample, not the test.
 ## Tell the user
 
 - What still uses the sample: pictures, texts and details the owner did not give.
-- The live platform looks like the one just checked. Give the full admin address and say
-  where things are: 강의 → 수정 for the description, price, sections, lessons and video
-  addresses; 강의 → 강사 for instructor profiles; 디지털 상품 for bundles and files; 배너
-  for the home banners and their text; 공지 for notices.
-- Lessons without a video address show text only. Each lesson takes an unlisted YouTube
-  address or a video file address; videos are never uploaded to project storage.
-- Whatever is still a sample (courses, prices, instructors, operator details) must be
-  replaced before selling. Enrolments made on the sample stayed in visitors' browsers
+- The live site looks like the one just checked. Give the full admin address and say
+  where things are: 받은 원고 to correct and return manuscripts; 코치 시간 for open hours and
+  days off; 첫 화면과 견본 for the first screen and sample corrections; 과정과 강의 for
+  prices, session counts, lessons and the coach; 홈 사진 for the desk photo; 공지 for 소식.
+- Meeting links are not sent by the site. The coach sends them, one hour before by the sample
+  notice; change the notice if it works differently.
+- Register `/cron/expire-orders` so old manuscripts are really deleted on time.
+- Lectures without a video address show the picture and the text. Each lesson takes an unlisted
+  YouTube address or a video file address; videos are never uploaded to project storage.
+- Whatever is still a sample (programs, prices, the coach, manuscripts, operator details) must be
+  replaced before selling. Manuscripts and enrolments made on the sample stayed in visitors' browsers
   and are not carried over.
 - Paid enrolment opens only after payment is set up. Free courses work at once. When
   asked, continue with "Payment continuation" in `AGENTS.md`.

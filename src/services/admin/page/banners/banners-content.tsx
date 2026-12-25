@@ -1,6 +1,7 @@
 "use client";
 import { useAdminBanners } from "@/services/admin/state/banners";
 import { QueryMessage } from "@/services/admin/_components/course";
+import { ImageUpload } from "@/services/admin/page/courses/image-upload";
 import { BannersSection } from "./banners-section";
 import { BannerEditor } from "./banner-editor";
 import { BannerImage } from "./banner-image";
@@ -40,7 +41,18 @@ export function BannersContent() {
         onChange={banners.actions.setDraft}
         onSave={() => void banners.actions.save()}
         onClose={banners.actions.close}
-        image={<BannerImage />}
+        image={
+          <>
+            <BannerImage />
+            <ImageUpload
+              label="휴대폰용 세로 사진"
+              folder="banners"
+              value={banners.draft.mobileImage}
+              onChange={banners.actions.setMobileImage}
+              disabled={banners.busy}
+            />
+          </>
+        }
       />
     </>
   );

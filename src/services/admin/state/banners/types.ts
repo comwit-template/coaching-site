@@ -20,6 +20,8 @@ export type DomainActions = {
   close(): void;
   setDraft(draft: BannerDraft): void;
   setImage(image: ImageAsset | null): void;
+  /** 휴대폰에서 쓰는 세로 사진 */
+  setMobileImage(image: ImageAsset | null): void;
   save(): Promise<void>;
   toggleActive(banner: BannerView): Promise<void>;
   remove(id: string): Promise<void>;

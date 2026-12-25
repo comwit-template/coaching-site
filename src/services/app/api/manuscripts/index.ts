@@ -1,0 +1,11 @@
+import { resolveActions } from "@/lib/utils";
+export * from "./types";
+import { allowance } from "./actions/allowance";
+import { cancel } from "./actions/cancel";
+import { erase } from "./actions/erase";
+import { find } from "./actions/find";
+import { findAll } from "./actions/find-all";
+import { proofs } from "./actions/proofs";
+import { send } from "./actions/send";
+import { slots } from "./actions/slots";
+export const manuscripts = resolveActions({ allowance, cancel, erase, find, findAll, proofs, send, slots });

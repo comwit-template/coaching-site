@@ -1,17 +1,14 @@
 import { Suspense } from "react";
-import Courses, {
-  CourseList,
-  CourseListSkeleton,
-} from "@/services/app/page/courses";
+import type { Metadata } from "next";
+import { siteText } from "@/lib/ui-text";
+import Courses, { CoursesSkeleton } from "@/services/app/page/courses";
 
-// 셸(제목)은 정적이라 App Shell 에 들어가 바로 뜬다. 목록은 자기 Suspense(같은 모양 뼈대) 안에서 `.suspend()` 한다.
-// 직접 진입은 서비스 레이아웃 아래라 요청 시점에 SSR 되고(SEO), 앱 안에서 돌아오면 캐시로 바로 그린다(page.ai.md → Lists).
+export const metadata: Metadata = { title: siteText.pages.courses };
+
 export default function Page() {
   return (
-    <Courses>
-      <Suspense fallback={<CourseListSkeleton />}>
-        <CourseList />
-      </Suspense>
-    </Courses>
+    <Suspense fallback={<CoursesSkeleton />}>
+      <Courses />
+    </Suspense>
   );
 }

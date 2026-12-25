@@ -5,6 +5,8 @@ import { PreviewState } from "../src/stories/mocks/preview-state";
 import { resetApiMocks } from "../src/stories/mocks/runtime";
 import { resetAuthMocks } from "../src/stories/mocks/auth-client";
 import { resetPaymentMocks } from "../src/stories/mocks/payment-sdk";
+import "@fontsource/im-fell-dw-pica/latin-400.css";
+import "@fontsource/nanum-pen-script/400.css";
 import "../src/app/globals.css";
 import "./preview.css";
 const preview: Preview = {
@@ -17,9 +19,12 @@ const preview: Preview = {
     options: {
       storySort: {
         order: [
-          "강의",
+          "페어카피",
           "어드민",
           [
+            "받은 원고",
+            "코치 시간",
+            "첫 화면과 견본",
             "대시보드",
             "강의",
             "강의 편집",

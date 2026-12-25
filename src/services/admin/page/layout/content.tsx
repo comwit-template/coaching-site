@@ -1,5 +1,6 @@
 "use client";
 
+import { siteInfo } from "@/lib/site-info";
 import {
   LayoutDashboard,
   UserRoundCog,
@@ -16,6 +17,9 @@ import {
   Megaphone,
   Image as ImageIcon,
   Settings,
+  PenLine,
+  Clock,
+  FileText,
 } from "lucide-react";
 
 import { adminRoutes } from "@/lib/admin-routes";
@@ -26,10 +30,18 @@ import { AdminShell, type AdminNavGroup } from "@/services/admin/_components";
 //   { label: '운영', items: [{ label, href, icon }, ...] }, { label: '설정', items: [...] }
 const navGroups: AdminNavGroup[] = [
   {
+    label: "원고",
+    items: [
+      { label: "받은 원고", href: adminRoutes.manuscripts, icon: PenLine },
+      { label: "코치 시간", href: adminRoutes.hours, icon: Clock },
+      { label: "첫 화면과 견본", href: adminRoutes.proofs, icon: FileText },
+    ],
+  },
+  {
     label: "강의",
     items: [
       { label: "대시보드", href: adminRoutes.dashboard, icon: LayoutDashboard },
-      { label: "강의", href: adminRoutes.courses, icon: BookOpen },
+      { label: "과정과 강의", href: adminRoutes.courses, icon: BookOpen },
       { label: "디지털 상품", href: adminRoutes.products, icon: FileDown },
       { label: "수강생", href: adminRoutes.students, icon: GraduationCap },
       { label: "리드", href: adminRoutes.leads, icon: Contact },
@@ -54,7 +66,7 @@ const navGroups: AdminNavGroup[] = [
     label: "콘텐츠",
     items: [
       { label: "공지", href: adminRoutes.notices, icon: Megaphone },
-      { label: "배너", href: adminRoutes.banners, icon: ImageIcon },
+      { label: "홈 사진", href: adminRoutes.banners, icon: ImageIcon },
     ],
   },
   {
@@ -70,7 +82,7 @@ const adminBrand = (
   <span className="flex items-center gap-1.5">
     <GraduationCap className="size-7 text-primary" />
     <span className="text-title-md leading-none font-bold text-foreground">
-      Course Admin
+      {siteInfo.name}
     </span>
   </span>
 );

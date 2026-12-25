@@ -40,9 +40,9 @@ export function InstructorDialog(props: {
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>강사 관리</DialogTitle>
+          <DialogTitle>코치 관리</DialogTitle>
           <DialogDescription className="sr-only">
-            강의에 연결할 강사를 등록하거나 수정하세요.
+            강의에 연결할 코치를 등록하거나 수정하세요.
           </DialogDescription>
         </DialogHeader>
         {props.instructors.length ? (
@@ -100,7 +100,7 @@ export function InstructorDialog(props: {
             void props.onSave(form).then((ok) => ok && reset());
           }}
         >
-          <h3 className="text-title-md">{form.id ? "강사 수정" : "새 강사"}</h3>
+          <h3 className="text-title-md">{form.id ? "코치 수정" : "새 코치"}</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField label="이름" required>
               <Input
@@ -141,7 +141,7 @@ export function InstructorDialog(props: {
             </Button>
             {form.id ? (
               <Button type="button" variant="ghost" onClick={reset}>
-                새 강사
+                새 코치
               </Button>
             ) : null}
           </div>

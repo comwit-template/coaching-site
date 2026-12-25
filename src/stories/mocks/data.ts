@@ -12,6 +12,11 @@ import type {
   OrderView,
   PaymentRowView,
   PlayerView,
+  AllowanceView,
+  CoachHoursView,
+  ManuscriptView,
+  ProofView,
+  SlotDayView,
   ProductView,
   PurchaseView,
   QuestionView,
@@ -36,6 +41,12 @@ import {
   order,
   payment,
   player,
+  allowance,
+  hours,
+  proof,
+  returnedManuscript,
+  sentManuscript,
+  slots,
   product,
   purchase,
   question,
@@ -53,6 +64,12 @@ export type MockData = {
   enrollments: EnrollmentView[];
   /** 로그인 수강생의 강의실(한 강의 기준). 진도 저장이 여기에 반영된다. */
   player: PlayerView;
+  /** 받은 원고. 로그인한 사람의 원고이기도 하다. */
+  manuscripts: ManuscriptView[];
+  proofs: ProofView[];
+  slots: SlotDayView[];
+  allowance: AllowanceView;
+  hours: CoachHoursView;
   certificates: CertificateView[];
   /** 디지털 상품(관리자 상세 기준). 공개 목록은 published 만 거른다. */
   products: ProductView[];
@@ -88,6 +105,11 @@ export function createMockData(): MockData {
     students: [student],
     enrollments: [enrollment],
     player,
+    manuscripts: [sentManuscript, returnedManuscript],
+    proofs: [proof],
+    slots,
+    allowance,
+    hours,
     certificates: [certificate],
     products: [product, bundle],
     purchases: [purchase],

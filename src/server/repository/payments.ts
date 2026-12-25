@@ -3,6 +3,7 @@ import { atomic } from "./atomic";
 import { and, count, desc, eq, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
+  courses,
   enrollments,
   orders,
   payments,
@@ -27,9 +28,12 @@ import {
   platformSettings,
   stamp,
   updated,
+  type Executor,
 } from "./support";
+import { sessionRefund } from "@/lib/manuscript/desk";
 import * as coupons from "./coupons";
 import { enroll, revokeByOrder } from "./enrollments";
+import { countUsed } from "./manuscripts";
 import * as purchaseRepository from "./purchases";
 import { uuid } from "./id";
 import type { PageRequest } from "./types";
@@ -124,7 +128,10 @@ export async function applyProvider(paymentId: string, remote: TossPayment) {
     const refunded = remote.totalAmount - remote.balanceAmount;
     // A delayed response must never undo a later refund/webhook transition.
     if (refunded < payment.refundedAmount) return order.id;
-    // 강의는 전액 환불만 지원한다. 토스에서 직접 부분 취소된 결제는 확인 필요 상태로 남긴다.
+    // 코칭 과정은 남은 횟수만큼 돌려준다. 우리가 이미 정리한 부분 취소면 더 할 일이 없다.
+    if (remote.status === "PARTIAL_CANCELED" && payment.status === "cancelled" && refunded === payment.refundedAmount)
+      return order.id;
+    // 그 밖에는 전액 환불만 지원한다. 토스에서 직접 부분 취소된 결제는 확인 필요 상태로 남긴다.
     ensure(
       remote.status !== "PARTIAL_CANCELED" &&
         (remote.status === "CANCELED"
@@ -295,7 +302,19 @@ export async function reconcile(paymentId: string) {
   return applyProvider(payment.id, remote);
 }
 
-/** 관리자 환불(전액). 멱등 요청키로 중복을 막고, 토스 취소 뒤 수강을 회수한다. */
+/** 지금 돌려줄 금액. 코칭 과정이면 쓴 횟수를 뺀다. */
+export async function refundable(
+  db: Executor,
+  order: Pick<typeof orders.$inferSelect, "courseId" | "customerId">,
+  paid: number,
+) {
+  if (!order.courseId) return paid;
+  const [course] = await db.select({ sessions: courses.sessions }).from(courses).where(eq(courses.id, order.courseId));
+  if (!course?.sessions) return paid;
+  return sessionRefund(paid, course.sessions, await countUsed(db, order.customerId, order.courseId));
+}
+
+/** 관리자 환불. 코칭 과정은 남은 횟수만큼, 나머지는 전액이다. 멱등 요청키로 중복을 막고, 토스 취소 뒤 수강을 회수한다. */
 export async function requestRefund(input: RefundInput, actorId: string) {
   const db = await getDb();
   const refund = await atomic(async (tx, add) => {
@@ -325,12 +344,14 @@ export async function requestRefund(input: RefundInput, actorId: string) {
     ensure(!payment.pendingRefundId, "진행 중인 환불을 먼저 확인해주세요.");
     ensure(payment.refundedAmount === 0, "이미 환불된 결제입니다.");
     const id = uuid();
+    const amount = await refundable(tx, order, payment.amount);
+    ensure(amount > 0, "횟수를 모두 쓴 과정은 돌려줄 금액이 없습니다.");
     const created: typeof refunds.$inferSelect = {
       id,
       orderId: order.id,
       paymentId: payment.id,
       requestKey: input.requestKey,
-      amount: payment.amount,
+      amount,
       reason: input.reason,
       actorId,
       status: "pending",
@@ -348,7 +369,7 @@ export async function requestRefund(input: RefundInput, actorId: string) {
     add(
       audit(tx, actorId, "refund.requested", order.id, {
         refundId: id,
-        amount: payment.amount,
+        amount,
       }),
     );
     return created;
@@ -524,8 +545,14 @@ export async function createRefundRequest(
       .from(payments)
       .where(eq(payments.orderId, order.id));
     ensure(payment?.approvedAt && payment.status === "done", "환불 가능한 결제가 없습니다.");
+    // 코칭 과정은 기간이나 진도 대신 남은 횟수로 정한다.
+    const [course] = order.courseId
+      ? await tx.select({ sessions: courses.sessions }).from(courses).where(eq(courses.id, order.courseId))
+      : [];
+    const coaching = Boolean(course?.sessions);
+    if (coaching) ensure((await refundable(tx, order, payment.amount)) > 0, "횟수를 모두 쓴 과정은 환불할 수 없습니다.");
     ensure(
-      Date.now() - payment.approvedAt.getTime() <=
+      coaching || Date.now() - payment.approvedAt.getTime() <=
         settings.refundWindowDays * 24 * 60 * 60_000,
       `결제 후 ${settings.refundWindowDays}일 이내에만 환불을 신청할 수 있습니다.`,
     );
@@ -592,7 +619,10 @@ export async function findRefundRequests(filter: ListFilter, pageable: PageReque
     .from(refundRequests)
     .innerJoin(orders, eq(orders.id, refundRequests.orderId))
     .where(where);
-  return paginate(rows, total.value, pageable);
+  const items = await Promise.all(
+    rows.map(async (row) => ({ ...row, amount: await refundable(db, row.order, row.order.total) })),
+  );
+  return paginate(items, total.value, pageable);
 }
 /** 승인은 환불 처리까지 이어지고, 거절은 메모만 남긴다. */
 export async function decideRefundRequest(

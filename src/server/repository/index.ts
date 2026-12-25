@@ -9,5 +9,7 @@ export * as purchaseRepository from "./purchases";
 export * as leadRepository from "./leads";
 export * as communityRepository from "./community";
 export * as contentRepository from "./content";
+export * as manuscriptRepository from "./manuscripts";
+export * as proofRepository from "./proofs";
 export * as operationsRepository from "./operations";
 export { CourseError } from "./support";

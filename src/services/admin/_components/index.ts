@@ -23,6 +23,7 @@ export {
 export { AdminListRow } from './admin-list-row'
 export { AdminReasonDialog } from './admin-reason-dialog'
 export { FileButton } from './file-button'
+export { MarkEditor } from './mark-editor'
 export {
   AdminShell,
   type AdminNavItem,

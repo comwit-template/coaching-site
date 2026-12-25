@@ -21,13 +21,16 @@ import { samplePhotos, seedCatalog } from "../scripts/seed/catalog";
 import {
   catalogRepository,
   contentRepository,
+  manuscriptRepository,
   productRepository,
+  proofRepository,
 } from "@/server/repository";
 import {
   presentBanner,
   presentCourseDetail,
   presentNotice,
   presentProductDetail,
+  presentProof,
 } from "@/server/course/presenters";
 
 let dir: string;
@@ -70,7 +73,7 @@ const everything = { search: "", status: "" };
 const all = { page: 1, limit: 100 };
 const publicCourses = () =>
   catalogRepository.findPublic(
-    { search: "", category: "", level: "", sort: "latest" },
+    { search: "", category: "", level: "", kind: "", sort: "latest" },
     all,
   );
 /** 저장된 id 를 견본의 주소로, 사진을 견본의 주소로 되돌리고 날짜·크기처럼 옮기면 달라지는 값을 뺀다. */
@@ -108,11 +111,13 @@ async function visible(view: unknown) {
 }
 
 it("moves the whole sample platform so the live screens show the same content", async () => {
-  const { courses, products, banners, notices, categories } = sampleData;
+  const { courses, products, banners, notices, categories, proofs, hours } = sampleData;
   expect(await seedCatalog(await uploaded())).toEqual({
     added: courses.length,
     bannersKept: false,
     noticesKept: false,
+    proofsKept: false,
+    hoursKept: false,
   });
   // 순서, 가격, 강사, 커리큘럼, 레슨 자료까지 모두 같아야 한다.
   const listed = (await publicCourses()).items;
@@ -149,6 +154,11 @@ it("moves the whole sample platform so the live screens show the same content", 
       ),
     ),
   ).toEqual(await content(notices));
+  const byTitle = (items: { title: string }[]) => items.toSorted((a, b) => a.title.localeCompare(b.title));
+  expect(byTitle(await content((await proofRepository.findAll(true)).map(presentProof)))).toEqual(
+    byTitle(await content(proofs)),
+  );
+  expect(await manuscriptRepository.findHours()).toEqual(hours);
   expect(
     (await catalogRepository.findCategories()).map((c) => c.slug),
   ).toEqual(categories.map((c) => c.slug));
@@ -183,6 +193,8 @@ it("keeps the owner's edits when it runs again", async () => {
     added: 0,
     bannersKept: left > 0,
     noticesKept: sampleData.notices.length > 0,
+    proofsKept: sampleData.proofs.length > 0,
+    hoursKept: true,
   });
   expect((await catalogRepository.findById(id)).title).toBe("운영자가 고친 강의");
   expect(await contentRepository.findBanners()).toHaveLength(left);

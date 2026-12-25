@@ -17,8 +17,8 @@ const MESSAGES = {
 } as const;
 export default function CheckoutResult() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="fc-page">
+      <h1 className="fc-page-title">
         {siteText.pages["checkout-result"]}
       </h1>
       <Suspense fallback={<ResultBones />}>
@@ -61,16 +61,16 @@ function ResultBody() {
             </p>
             <p className="mt-3 flex gap-3 text-body-sm">
               {order.enrollmentId && order.courseId ? (
-                <Link href={`/learn/${order.courseId}`} className="underline">
+                <Link href={`/learn/${order.courseId}`} className="fc-more">
                   {siteText.pages["learn"]}
                 </Link>
               ) : null}
               {order.purchaseId ? (
-                <Link href="/account/products" className="underline">
+                <Link href="/account/products" className="fc-more">
                   {siteText.pages["my-products"]}
                 </Link>
               ) : null}
-              <Link href={`/account/orders/${order.id}`} className="underline">
+              <Link href={`/account/orders/${order.id}`} className="fc-more">
                 {siteText.pages["order-detail"]}
               </Link>
             </p>
@@ -78,10 +78,10 @@ function ResultBody() {
         )
       ) : null}
       <p className="mt-8 flex gap-3 text-body-sm">
-        <Link href="/account/orders" className="underline">
+        <Link href="/account/orders" className="fc-more">
           {siteText.pages["orders"]}
         </Link>
-        <Link href="/courses" className="underline">
+        <Link href="/courses" className="fc-more">
           {siteText.pages["courses"]}
         </Link>
       </p>

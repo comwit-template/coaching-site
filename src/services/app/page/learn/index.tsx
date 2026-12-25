@@ -1,12 +1,14 @@
 "use client";
 
+import { Button } from "@/lib/components/ui/button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEnrollments } from "@/services/app/state/enrollments";
 import { sampleCourse } from "@/lib/course-mode";
-import { siteText, courseText } from "@/lib/ui-text";
-import { Button } from "@/lib/components/ui/button";
+import { siteText } from "@/lib/ui-text";
+import { cn } from "@/lib/utils/cn";
+import { Photo } from "@/services/app/_components/photo";
 import {
   Select,
   SelectContent,
@@ -90,15 +92,18 @@ export default function Learn({
     });
   }, []);
 
-  // 레슨이 바뀌면 이전 레슨 위치를 저장하고 ref 를 초기화한다.
-  const lessonKey = lesson?.id ?? null;
-  useEffect(() => {
-    lessonRef.current = lessonKey;
+  const reset = useCallback((id: string | null) => {
+    lessonRef.current = id;
     positionRef.current = 0;
     dirtyRef.current = false;
     lastSavedRef.current = Date.now();
+  }, []);
+  // 레슨이 바뀌면 이전 레슨 위치를 저장하고 ref 를 초기화한다.
+  const lessonKey = lesson?.id ?? null;
+  useEffect(() => {
+    reset(lessonKey);
     return () => save();
-  }, [lessonKey, save]);
+  }, [lessonKey, reset, save]);
 
   // 탭을 숨기거나 떠날 때(beforeunload 대신 visibilitychange) 저장.
   useEffect(() => {
@@ -127,58 +132,65 @@ export default function Learn({
 
   if (enrollments.player.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">{siteText.pages["learn"]}</h1>
-        <p className="mt-8 text-body text-destructive">
-          {enrollments.player.error}{" "}
-          <Link href="/login" className="underline">
-            {siteText.pages["login"]}
-          </Link>{" "}
-          <Link href={`/courses/${courseId}`} className="underline">
-            {siteText.pages["course-detail"]}
+      <main className="fc-page">
+        <h1 className="fc-page-title">신청한 강의만 열 수 있어요</h1>
+        <p className="mt-4 text-body text-soft-foreground">{enrollments.player.error}</p>
+        <p className="mt-6 flex flex-wrap gap-6">
+          <Link href={`/courses/${courseId}`} className="fc-more">
+            강의 소개로 가기
           </Link>
+          {sampleCourse ? null : (
+            <Link href="/login" className="fc-more">
+              {siteText.pages["login"]}
+            </Link>
+          )}
         </p>
+      </main>
+    );
+  // 코칭 과정에는 레슨이 없다. 결제 결과나 주문 내역에서 들어오면 원고 보내기로 이어 준다.
+  if (player && player.course.sessions > 0)
+    return (
+      <main className="fc-wrap fc-page">
+        <h1 className="fc-title">{player.course.title}</h1>
+        <p className="page-lead">코치에게 보낼 문단을 적고 만날 시간을 잡아 주세요.</p>
+        <Link href="/send" className="fc-button">
+          한 문단 보내기
+        </Link>
       </main>
     );
   if (enrollments.player.isLoading || !player) return <LearnSkeleton />;
 
+  const { course } = player;
   return (
-    <main className="mx-auto w-full max-w-6xl px-6 py-8">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["learn"]} ·{" "}
-        <Link href={`/courses/${player.course.id}`} className="underline">
-          {player.course.title}
-        </Link>
-      </p>
-      <p className="mt-1 text-body">
-        진도 {player.progressPercent}% ({player.completedLessons}/{player.lessonCount})
-        {player.certificateId ? (
-          <Link
-            href={`/account/certificates/${player.certificateId}`}
-            className="ml-3 underline"
-          >
-            {siteText.pages["certificate"]}
-          </Link>
-        ) : null}
-      </p>
+    <main className="learn">
+      <div className="fc-wrap learn-head">
+        <div>
+          <h1>
+            <Link href={`/courses/${course.id}`}>{course.title}</Link>
+          </h1>
+        </div>
+        <p className="learn-progress" role="status">
+          <span style={{ width: `${player.progressPercent}%` }} />
+          <b>
+            레슨 {player.lessonCount}개 가운데 {player.completedLessons}개 마침
+          </b>
+          {player.certificateId ? (
+            <Link href={`/account/certificates/${player.certificateId}`} className="fc-more">
+              {siteText.pages["certificate"]}
+            </Link>
+          ) : null}
+        </p>
+      </div>
       {enrollments.error ? (
-        <p className="mt-1 text-body-sm text-destructive">{enrollments.error}</p>
+        <p role="alert" className="fc-wrap text-body-sm text-destructive">
+          {enrollments.error}
+        </p>
       ) : null}
 
-      <div className="mt-6 grid gap-8 md:grid-cols-[280px_minmax(0,1fr)]">
-        <aside>
-          <LessonList
-            courseId={courseId}
-            sections={player.sections}
-            progress={player.progress}
-            currentId={currentId}
-          />
-        </aside>
-
-        <section className="flex min-w-0 flex-col gap-4">
+      <div className="fc-wrap learn-grid">
+        <section className="learn-main">
           {lesson ? (
             <>
-              <h1 className="text-display-sm text-balance">{lesson.title}</h1>
               {lesson.video ? (
                 <LessonPlayer
                   key={lesson.id}
@@ -190,72 +202,53 @@ export default function Learn({
                   onEnded={onEnded}
                 />
               ) : (
-                <p className="flex aspect-video w-full items-center justify-center rounded-card bg-muted text-body-sm text-muted-foreground">
-                  {sampleCourse
-                    ? "견본 레슨이에요. 영상은 관리자에서 주소를 넣으면 여기에 나와요."
-                    : "이 레슨에는 영상이 없습니다."}
-                </p>
+                <div className="learn-cover">
+                  <Photo image={course.thumbnail} eager />
+                  
+                </div>
               )}
-              <div className="flex flex-wrap items-center gap-2">
-                <Select value={rate} onValueChange={setRate}>
-                  <SelectTrigger size="sm">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {RATES.map((value) => (
-                      <SelectItem key={value} value={value}>
-                        {value}x
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {!lesson.video ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={entry?.completed}
-                    onClick={() => onEnded(0)}
-                  >
-                    {entry?.completed ? "완료함" : "완료로 표시"}
-                  </Button>
-                ) : null}
-                <span className="grow" />
-                {previous ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={`/learn/${courseId}/${previous.id}`}>이전 레슨</Link>
-                  </Button>
-                ) : (
-                  <Button type="button" variant="outline" size="sm" disabled>
-                    이전 레슨
-                  </Button>
-                )}
-                {next ? (
-                  <Button asChild size="sm">
-                    <Link href={`/learn/${courseId}/${next.id}`}>다음 레슨</Link>
-                  </Button>
-                ) : (
-                  <Button type="button" size="sm" disabled>
-                    다음 레슨
-                  </Button>
-                )}
+              <div className="learn-title">
+                <h2>{lesson.title}</h2>
+                <div>
+                  {lesson.video ? (
+                    <Select value={rate} onValueChange={setRate}>
+                      <SelectTrigger size="sm" aria-label="영상 빠르기">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {RATES.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {value}배
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : null}
+                  {previous ? <Link href={`/learn/${courseId}/${previous.id}`}>이전</Link> : null}
+                  {next ? <Link href={`/learn/${courseId}/${next.id}`}>다음 레슨</Link> : null}
+                </div>
               </div>
               {lesson.content ? (
-                <MarkdownViewer
-                  value={lesson.content}
-                  className={sectionMarkdown}
-                />
+                <MarkdownViewer value={lesson.content} className={cn("work-copy", sectionMarkdown)} />
+              ) : null}
+              {!lesson.video ? (
+                <Button variant="plain" size="none" type="button" className="fc-button" disabled={entry?.completed} onClick={() => onEnded(0)}>
+                  {entry?.completed ? "마친 레슨" : "이 레슨 마치기"}
+                </Button>
               ) : null}
             </>
           ) : (
-            <p className="text-body text-muted-foreground">
-              아직 레슨이 없는 강의입니다.
-            </p>
+            <p className="text-body text-muted-foreground">아직 레슨이 없어요.</p>
           )}
-
-          <QnaPanel courseId={courseId} lessonId={lesson?.id ?? null} />
-          <ReviewForm courseId={courseId} />
         </section>
+        <aside>
+          <LessonList courseId={courseId} sections={player.sections} progress={player.progress} currentId={currentId} />
+        </aside>
+      </div>
+
+      <div className="fc-wrap learn-talk">
+        <QnaPanel courseId={courseId} lessonId={lesson?.id ?? null} />
+        <ReviewForm courseId={courseId} />
       </div>
     </main>
   );

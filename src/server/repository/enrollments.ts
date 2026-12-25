@@ -310,7 +310,7 @@ export async function player(courseId: string, userId: string) {
     ensure(false, "수강 기간이 끝났습니다.", "NOT_ENROLLED");
   }
   const [course] = await db
-    .select({ id: courses.id, title: courses.title, slug: courses.slug, lessonCount: courses.lessonCount })
+    .select({ id: courses.id, title: courses.title, slug: courses.slug, lessonCount: courses.lessonCount, sessions: courses.sessions, thumbnail: courses.thumbnail })
     .from(courses)
     .where(and(eq(courses.id, courseId), isNull(courses.deletedAt)));
   ensure(course, "강의를 찾을 수 없습니다.", "NOT_FOUND");

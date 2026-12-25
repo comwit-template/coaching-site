@@ -10,6 +10,7 @@ import { MarkdownViewer } from "@/lib/components/ui/markdown-viewer";
 import { sectionMarkdown } from "@/lib/markdown-content";
 import { cn } from "@/lib/utils/cn";
 import { useVisitorRefresh } from "@/services/app/_components/visitor-only";
+import { Photo } from "@/services/app/_components/photo";
 import { ProductNotFound } from "./not-found";
 import { ProductActionBones, ProductSectionBones } from "./skeleton";
 
@@ -26,7 +27,7 @@ export function ProductDetailRoute() {
 // 읽는 상태: useCatalog product(.suspend(productId)). 강의 상세(course-detail)와 같은 세 진입, 같은 `seed` 규칙:
 //   - 직접 진입·새로고침·공유·봇: suspend → 같은 요청에서 SSR(SEO). 전체 필드(ProductView).
 //   - 목록에서 소프트 내비: products 목록 항목(ProductSummary)이 seed 라 제목·가격·요약을 바로 그린다(`isPartial: true`).
-//     상세 전용 영역(소개·파일·포함 강의·구매 여부)만 뼈대이고, 전체 응답이 오면 덮는다.
+//     상세 전용 영역(소개·파일·들어 있는 강의·구매 여부)만 뼈대이고, 전체 응답이 오면 덮는다.
 //   - 목록 데이터 없는 소프트 내비(묶음 강의 → 상품 등): 라우트의 ProductDetailSkeleton 뒤 클라에서 받는다.
 // `data === null` 은 없는·비공개 상품. 파일은 이름·크기만 보여 준다. 다운로드는 구매 뒤 `/account/products` 에서 한다.
 export default function ProductDetail({ productId }: { productId: string | undefined }) {
@@ -43,33 +44,25 @@ export default function ProductDetail({ productId }: { productId: string | undef
   const bones = !full && !catalog.product.isError;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <p className="text-body-sm text-muted-foreground">
-        {siteText.pages["product-detail"]}
-      </p>
-      <h1 className="mt-2 text-display-sm text-balance">{product.title}</h1>
-      <p className="mt-2 text-body">
-        {product.priceLabel}
-        {product.originalPriceLabel ? (
-          <span className="ml-2 text-muted-foreground line-through">
-            {product.originalPriceLabel}
-          </span>
-        ) : null}
-        {product.discountEndsLabel ? (
-          <span className="ml-2 text-body-sm text-muted-foreground">
-            {product.discountEndsLabel}
-          </span>
-        ) : null}
-      </p>
-      <p className="mt-1 text-body-sm text-muted-foreground">
-        {product.kindLabel} · {product.categoryName ?? "—"} · 파일{" "}
-        {product.fileCount}개
-        {product.courseCount > 0 ? ` · 강의 ${product.courseCount}개` : ""}
-        {product.downloadLimit !== null
-          ? ` · 다운로드 ${product.downloadLimit}회`
-          : ""}
-        {" · "}구매 {product.purchaseCount}명
-      </p>
+    <main className="fc-page">
+      <div className="set-head">
+        <Photo image={product.thumbnail} eager />
+        <div>
+          <h1 className="fc-page-title">{product.title}</h1>
+          <p className="work-price">
+            {product.originalPriceLabel ? <s>{product.originalPriceLabel}</s> : null}
+            <strong>{product.priceLabel}</strong>
+            {product.discountEndsLabel ? <span>{product.discountEndsLabel}까지</span> : null}
+          </p>
+          <p className="mt-2 text-body-sm text-muted-foreground">
+            {[
+              product.courseCount > 0 ? `강의 ${product.courseCount}편` : null,
+              product.fileCount > 0 ? `파일 ${product.fileCount}개` : null,
+              product.downloadLimit !== null ? `내려받기 ${product.downloadLimit}회` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
       {product.summary ? (
         <p className="mt-4 text-body text-soft-foreground">{product.summary}</p>
       ) : null}
@@ -81,11 +74,9 @@ export default function ProductDetail({ productId }: { productId: string | undef
               <Link href="/account/products">{siteText.pages["my-products"]}</Link>
             </Button>
           ) : (
-            <Button asChild>
-              <Link href={`/checkout/product/${product.id}`}>
-                {product.isFree ? "무료로 받기" : siteText.pages["checkout"]}
-              </Link>
-            </Button>
+            <Link href={`/checkout/product/${product.id}`} className="fc-button">
+              {product.isFree ? "무료로 받기" : "신청하기"}
+            </Link>
           )
         ) : bones ? (
           <ProductActionBones />
@@ -102,11 +93,13 @@ export default function ProductDetail({ productId }: { productId: string | undef
           </p>
         )}
       </div>
+        </div>
+      </div>
 
       {full ? (
         full.description ? (
           <section className="mt-10">
-            <h2 className="text-title-lg">상품 소개</h2>
+            <h2 className="fc-heading">소개</h2>
             <MarkdownViewer
               value={full.description}
               className={cn("mt-2", sectionMarkdown)}
@@ -115,14 +108,14 @@ export default function ProductDetail({ productId }: { productId: string | undef
         ) : null
       ) : bones ? (
         <section className="mt-10">
-          <h2 className="text-title-lg">상품 소개</h2>
+          <h2 className="fc-heading">소개</h2>
           <ProductSectionBones />
         </section>
       ) : null}
 
       {full && full.files.length > 0 ? (
         <section className="mt-10">
-          <h2 className="text-title-lg">포함 파일</h2>
+          <h2 className="fc-heading">포함 파일</h2>
           <ul className="mt-2 flex flex-col gap-1 text-body">
             {full.files.map((file) => (
               <li key={file.id}>
@@ -138,15 +131,15 @@ export default function ProductDetail({ productId }: { productId: string | undef
 
       {full && full.courses.length > 0 ? (
         <section className="mt-10">
-          <h2 className="text-title-lg">포함 강의</h2>
+          <h2 className="fc-heading">들어 있는 강의</h2>
           <ul className="mt-2 flex flex-col gap-1 text-body">
             {full.courses.map((course) => (
               <li key={course.id}>
-                <Link href={`/courses/${course.id}`} className="underline">
+                <Link href={`/courses/${course.id}`} className="fc-more">
                   {course.title}
                 </Link>{" "}
                 <span className="text-body-sm text-muted-foreground">
-                  {course.lessonCount}개 레슨
+                  레슨 {course.lessonCount}개
                 </span>
               </li>
             ))}
@@ -155,7 +148,7 @@ export default function ProductDetail({ productId }: { productId: string | undef
       ) : null}
 
       <p className="mt-8 text-body-sm">
-        <Link href="/products" className="underline">
+        <Link href="/products" className="fc-more">
           {siteText.pages["products"]}
         </Link>
       </p>

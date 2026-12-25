@@ -22,7 +22,7 @@ export function MyProductList() {
       {list.isError ? (
         <p className="mt-8 text-body text-destructive">
           {list.error}{" "}
-          <Link href="/login" className="underline">
+          <Link href="/login" className="fc-more">
             {siteText.pages["login"]}
           </Link>
         </p>
@@ -79,7 +79,7 @@ export function MyProductList() {
                     <Link
                       key={course.id}
                       href={`/learn/${course.id}`}
-                      className="underline"
+                      className="fc-more"
                     >
                       {course.title} · {siteText.pages["learn"]}
                     </Link>

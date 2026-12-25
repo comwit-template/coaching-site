@@ -11,10 +11,13 @@ import {
   type LessonView,
   type NoticeView,
   type ProductView,
+  type ProofView,
   type SectionView,
 } from "@/lib/course";
 import type { ImageAsset } from "@/lib/image";
+import { draftMarks } from "@/lib/manuscript/proof";
 import type { SampleLesson } from "./items";
+import { hoursItem, proofItems } from "./proofs";
 import {
   banners as bannerItems,
   bundles,
@@ -26,7 +29,7 @@ import {
 } from "./items";
 
 function picture(file: string): ImageAsset {
-  const [width, height] = pictureSizes[file] ?? [1280, 720];
+  const [width, height] = pictureSizes[file] ?? [1500, 1000];
   return { url: `/sample/${file}`, width, height };
 }
 function pricing(price: number, sale?: number) {
@@ -104,6 +107,8 @@ const courses: CourseView[] = items.map((item) => {
     id: item.id,
     slug: item.id,
     title: item.title,
+    sessions: item.sessions ?? 0,
+    sessionMinutes: item.sessionMinutes ?? 0,
     summary: item.summary,
     description: item.description,
     thumbnail: picture(item.image),
@@ -165,6 +170,7 @@ const banners: BannerView[] = bannerItems.map((banner, position) => ({
   text: banner.text,
   color: banner.color,
   image: picture(banner.image),
+  mobileImage: banner.mobileImage ? picture(banner.mobileImage) : null,
   linkUrl: banner.course ? `/courses/${banner.course}` : "/courses",
   position,
   active: true,
@@ -179,6 +185,13 @@ const notices: NoticeView[] = noticeItems.map((notice, index) => ({
   ...published,
 }));
 
+const proofs: ProofView[] = proofItems.map((item, position) => ({
+  ...item,
+  marks: draftMarks(item.body, item.marks),
+  position,
+  active: true,
+}));
+
 /** 화면, 테스트, 스토리, `pnpm seed:catalog` 가 함께 쓰는 견본 내용. */
 export const sampleData = {
   categories,
@@ -187,6 +200,8 @@ export const sampleData = {
   products,
   banners,
   notices,
+  proofs,
+  hours: hoursItem,
 };
 
 /** 목록에 나가는 요약. 상세 전용 칸은 뺀다. */

@@ -19,7 +19,7 @@ export function OrderList() {
       {list.isError ? (
         <p className="mt-8 text-body text-destructive">
           {list.error}{" "}
-          <Link href="/login" className="underline">
+          <Link href="/login" className="fc-more">
             {siteText.pages["login"]}
           </Link>
         </p>
@@ -28,17 +28,14 @@ export function OrderList() {
       ) : (
         <ul
           aria-busy={list.isFetching}
-          className="mt-8 flex flex-col gap-4">
+          className="rows">
           {list.data.items.map((order) => (
             <li key={order.id}>
-              <Link href={`/account/orders/${order.id}`} className="block">
-                <p className="text-body-sm text-muted-foreground">
-                  {order.displayNumber} · {order.itemTypeLabel} · {order.createdLabel}
-                </p>
-                <p className="text-title-md">{order.itemTitle}</p>
-                <p className="text-body">
-                  {order.totalLabel} · {order.statusLabel} · {order.paymentLabel}
-                </p>
+              <Link href={`/account/orders/${order.id}`}>
+                <strong>{order.itemTitle}</strong>
+                <span>
+                  {order.totalLabel} · {order.statusLabel} · {order.createdLabel}
+                </span>
               </Link>
             </li>
           ))}

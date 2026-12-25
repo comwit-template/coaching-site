@@ -44,8 +44,9 @@ export function BannerEditor(props: {
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{d.id ? "배너 수정" : "배너 등록"}</DialogTitle>
-          <DialogDescription className="sr-only">
-            배너 이미지와 링크, 노출 기간을 설정하세요.
+          <DialogDescription>
+            순서가 가장 빠른 사진이 홈의 책상 자리에 나옵니다. 가로 3:2, 세로 4:5
+            사진이 잘 맞아요.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -101,7 +102,7 @@ export function BannerEditor(props: {
             />
           </TextField>
           <div className="grid gap-3 sm:grid-cols-3">
-            <TextField label="순서" helperText="작을수록 먼저 노출">
+            <TextField label="순서" helperText="가장 작은 배너가 첫 화면">
               <Input
                 type="number"
                 min={0}

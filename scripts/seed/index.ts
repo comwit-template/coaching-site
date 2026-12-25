@@ -12,13 +12,15 @@ try {
     ".agents/state/seed-photos.json",
     (file, key) => uploadImage(SEED_OWNER, photos[key].folder, file),
   );
-  const { added, bannersKept, noticesKept } = await seedCatalog(uploaded);
+  const { added, bannersKept, noticesKept, proofsKept, hoursKept } = await seedCatalog(uploaded);
   console.log(
     `강의 ${added}개를 새로 등록했습니다. ` +
       (bannersKept
         ? "배너가 있어 그대로 두었습니다. "
         : "배너도 등록했습니다. ") +
-      (noticesKept ? "공지가 있어 그대로 두었습니다." : "공지도 등록했습니다."),
+      (noticesKept ? "공지가 있어 그대로 두었습니다. " : "공지도 등록했습니다. ") +
+      (proofsKept ? "원고 견본이 있어 그대로 두었습니다. " : "첫 화면 원고와 고친 글 견본도 등록했습니다. ") +
+      (hoursKept ? "코치 시간이 있어 그대로 두었습니다." : "코치 시간도 등록했습니다."),
   );
 } catch (error) {
   console.error(

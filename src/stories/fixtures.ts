@@ -6,6 +6,9 @@ import {
 } from "@/lib/course";
 import { kstCompactDateTime } from "@/lib/kst";
 import { sampleData } from "@/lib/sample-course";
+import { allowanceOf } from "@/lib/manuscript/desk";
+import { draftMarks } from "@/lib/manuscript/proof";
+import { returnedItem } from "@/lib/sample-course/proofs";
 import type { ImageAsset } from "@/lib/image";
 import type {
   BannerView,
@@ -24,6 +27,11 @@ import type {
   OrderView,
   PaymentView,
   PlayerView,
+  AllowanceView,
+  CoachHoursView,
+  ManuscriptView,
+  ProofView,
+  SlotDayView,
   ProductFileView,
   ProductView,
   PurchaseView,
@@ -40,22 +48,21 @@ import type { ListQuery } from "@/services/admin/_components/course";
 // ── 공통 ─────────────────────────────────────────────────────────
 const at = (iso: string) => kstCompactDateTime(new Date(iso));
 export const thumbnail: ImageAsset = {
-  url: "/window.svg",
-  width: 1280,
-  height: 720,
-  thumb: "/window.svg",
+  url: "/sample/hand-first.webp",
+  width: 1200,
+  height: 1200,
 };
 
 export const category: CategoryView = {
   id: "0195aa00-2222-7222-8222-222222222222",
-  name: "웹 개발",
-  slug: "web",
+  name: "짧은 강의",
+  slug: "lectures",
 };
 export const instructor: InstructorView = {
   id: "0195aa00-2323-7222-8222-222222222223",
-  name: "김민준",
-  title: "10년 차 프런트엔드 개발자",
-  bio: "스타트업과 대기업에서 웹 서비스를 만들어 왔습니다. 실무에서 바로 쓰는 패턴을 알려드립니다.",
+  name: "문지안",
+  title: "편집자 출신 글 코치",
+  bio: "직장에서 쓰는 글을 한 문단씩 함께 고칩니다.",
   image: null,
   courseCount: 3,
 };
@@ -99,48 +106,48 @@ const lesson = (
 export const fullSections: SectionView[] = [
   {
     id: sectionIds[0],
-    title: "시작하기",
+    title: "지워 보기",
     position: 0,
     durationSeconds: 1200,
     durationLabel: formatDuration(1200),
     lessons: [
-      lesson(0, sectionIds[0], "강의 소개와 개발 환경 준비", 480, {
+      lesson(0, sectionIds[0], "둘째 문장부터 읽기", 480, {
         video: previewVideo,
         isPreview: true,
-        content: "Node.js 22 와 pnpm 을 설치하고 예제 저장소를 받습니다.",
+        content: "첫 문장을 손으로 가리고 읽습니다.",
       }),
-      lesson(1, sectionIds[0], "프로젝트 구조 한눈에 보기", 720, {
+      lesson(1, sectionIds[0], "지우면 안 되는 첫 문장", 720, {
         video: {
           provider: "url",
           url: "https://media.example.test/course/02-structure.mp4",
           embedId: null,
         },
-        content: "app/, services/, server/ 폴더의 역할을 정리합니다.",
+        content: "처음 연락하는 사람에게는 이름이 먼저입니다.",
       }),
     ],
   },
   {
     id: sectionIds[1],
-    title: "라우팅과 데이터",
+    title: "다시 시작하기",
     position: 1,
     durationSeconds: 2100,
     durationLabel: formatDuration(2100),
     lessons: [
-      lesson(2, sectionIds[1], "앱 라우터 기본기", 900, {
+      lesson(2, sectionIds[1], "결론을 위로 올리기", 900, {
         video: {
           provider: "youtube",
           url: "https://youtu.be/ysz5S6PUM-U",
           embedId: "ysz5S6PUM-U",
         },
-        content: "레이아웃·페이지·로딩 UI 를 만듭니다.",
+        content: "마지막 문장을 맨 위로 옮깁니다.",
       }),
-      lesson(3, sectionIds[1], "서버 액션으로 데이터 다루기", 1200, {
+      lesson(3, sectionIds[1], "남은 문장 줄이기", 1200, {
         video: {
           provider: "youtube",
           url: "https://www.youtube.com/watch?v=jNQXAC9IVRw",
           embedId: "jNQXAC9IVRw",
         },
-        content: "폼 제출과 재검증(revalidate) 흐름을 실습합니다.",
+        content: "할 일이 없는 문장부터 지웁니다.",
       }),
     ],
   },
@@ -155,9 +162,11 @@ export const publicSections: SectionView[] = fullSections.map((section) => ({
 
 export const courseSummary: CourseSummary = {
   id: "0195aa00-1111-7111-8111-111111111111",
-  title: "실전 Next.js 앱 라우터 입문",
-  slug: "nextjs-app-router-basics",
-  summary: "라우팅부터 서버 액션까지, 실무 프로젝트 구조로 배우는 Next.js 첫걸음",
+  title: "첫 문장 지우기",
+  slug: "first-sentence",
+  sessions: 0,
+  sessionMinutes: 0,
+  summary: "첫 문장을 지우고 읽어 보는 연습입니다.",
   thumbnail,
   categoryId: category.id,
   categoryName: category.name,
@@ -189,7 +198,7 @@ export const courseSummary: CourseSummary = {
 export const course: CourseView = {
   ...courseSummary,
   description:
-    "## 이런 분께 추천해요\n\nReact 는 알지만 Next.js 앱 라우터가 낯선 분, 실무 폴더 구조가 궁금한 분.\n\n## 배우는 내용\n\n- 레이아웃·페이지·로딩 UI\n- 서버 액션과 재검증\n- 배포까지 한 번에",
+    "## 이런 분께 맞아요\n\n- 메일 하나에 삼십 분이 걸리는 분\n- 첫 문장에서 자주 막히는 분",
   instructor,
   sections: publicSections,
   enrollment: null,
@@ -230,7 +239,13 @@ export const enrollment: EnrollmentView = {
 };
 export const player: PlayerView = {
   enrollmentId: enrollment.id,
-  course: { id: course.id, title: course.title, slug: course.slug },
+  course: {
+    id: course.id,
+    title: course.title,
+    slug: course.slug,
+    sessions: course.sessions,
+    thumbnail,
+  },
   sections: fullSections,
   progress: [
     { lessonId: lessonIds[0], positionSeconds: 480, completed: true },
@@ -243,6 +258,55 @@ export const player: PlayerView = {
   lastLessonId: lessonIds[2],
   certificateId: null,
 };
+/** 돌아온 원고 한 장과 코치가 읽는 중인 원고 한 장. */
+export const returnedManuscript: ManuscriptView = {
+  id: "0195aa00-aaab-7aaa-8aaa-aaaaaaaaaaab",
+  body: returnedItem.body,
+  concern: "long",
+  concernLabel: "길다",
+  question: returnedItem.question,
+  startsAt: "2026-10-10T10:00:00.000Z",
+  startsLabel: "10월 10일 토요일 19:00",
+  minutes: 20,
+  courseTitle: null,
+  status: "returned",
+  statusLabel: "돌아옴",
+  marks: draftMarks(returnedItem.body, returnedItem.marks),
+  letter: returnedItem.letter,
+  sentLabel: "10월 7일 수요일",
+  returnedLabel: "10월 10일 토요일",
+  deleteLabel: "2027년 1월 8일",
+  canCancel: false,
+  writer: student.name,
+};
+export const sentManuscript: ManuscriptView = {
+  ...returnedManuscript,
+  id: "0195aa00-aaab-7aaa-8aaa-aaaaaaaaaaac",
+  body: "이번 분기 제안서 첫 문단인데 회사 소개가 너무 길어서 정작 무엇을 제안하는지가 세 번째 문장에야 나옵니다. 줄이고 싶은데 어느 것을 빼야 할지 모르겠습니다.",
+  question: "",
+  startsAt: "2026-10-16T10:00:00.000Z",
+  startsLabel: "10월 16일 금요일 19:00",
+  status: "sent",
+  statusLabel: "코치가 읽는 중",
+  marks: [],
+  letter: "",
+  returnedLabel: null,
+  deleteLabel: "2027년 1월 14일",
+  canCancel: true,
+};
+export const proof: ProofView = { ...sampleData.proofs.find((item) => item.place === "sample")!, id: "0195aa00-aaab-7aaa-8aaa-aaaaaaaaaaad" };
+export const allowance: AllowanceView = allowanceOf([], []);
+export const slots: SlotDayView[] = ["15 목", "16 금", "17 토", "18 일", "19 월", "20 화", "21 수"].map((text, i) => {
+  const [day, weekday] = text.split(" ");
+  return {
+    date: `2026-10-${day}`,
+    day: Number(day),
+    weekday,
+    label: `10월 ${day}일 ${weekday}요일`,
+    times: i % 3 === 2 ? [] : ["19:00", "20:00", "21:00"].map((label, j) => ({ startsAt: `2026-10-${day}T1${j}:00:00.000Z`, label, open: j !== i % 3 })),
+  };
+});
+export const hours: CoachHoursView = sampleData.hours;
 export const certificate: CertificateView = {
   id: "0195aa00-cccc-7ccc-8ccc-cccccccccccc",
   number: "CERT-2026-000128",
@@ -309,6 +373,7 @@ export const order: OrderView = {
   refunds: [],
   refundRequest: null,
   canRequestRefund: true,
+  refundLabel: formatMoney(69000),
   enrollmentId: enrollment.id,
   purchaseId: null,
   history: [
@@ -429,10 +494,10 @@ export const productFiles: ProductFileView[] = [
 ];
 export const product: ProductView = {
   id: "0195aa00-d111-7d11-8d11-d11111111111",
-  title: "Next.js 앱 라우터 치트시트 (PDF)",
+  title: "원고지 양식 (PDF)",
   slug: "nextjs-app-router-cheatsheet",
   summary: "강의 핵심을 12쪽으로 압축한 치트시트와 스타터 템플릿",
-  thumbnail: { url: "/file.svg", width: 1280, height: 720, thumb: "/file.svg" },
+  thumbnail: { url: "/sample/desk-morning.webp", width: 1280, height: 720, thumb: "/sample/desk-morning.webp" },
   categoryId: category.id,
   categoryName: category.name,
   kind: "file",
@@ -455,14 +520,14 @@ export const product: ProductView = {
   createdLabel: at("2026-09-20T11:00:00+09:00"),
   publishedLabel: at("2026-09-22T10:00:00+09:00"),
   description:
-    "## 이런 내용이 담겨 있어요\n\n- 앱 라우터 파일 규칙 한눈에 보기\n- 서버 액션·재검증 패턴 표\n- 바로 쓰는 스타터 템플릿",
+    "## 이런 내용이 담겨 있어요\n\n- 원고지 양식\n- 고칠 말 목록",
   files: productFiles,
   courses: [],
   purchase: null,
 };
 export const bundle: ProductView = {
   id: "0195aa00-d222-7d22-8d22-d22222222222",
-  title: "Next.js 입문 올인원 패키지",
+  title: "짧은 강의와 원고지 묶음",
   slug: "nextjs-starter-bundle",
   summary: "입문 강의와 치트시트·스타터 템플릿을 한 번에",
   thumbnail,
@@ -533,7 +598,7 @@ export const lead: LeadView = {
   phone: "010-1234-5678",
   source: "free_product",
   sourceLabel: "무료 자료",
-  itemTitle: "프런트엔드 면접 질문 모음 (무료)",
+  itemTitle: "의자 높이 맞추는 법 (무료)",
   courseId: null,
   productId: "0195aa00-d333-7d33-8d33-d33333333333",
   consent: true,
@@ -602,7 +667,8 @@ export const notice: NoticeView = {
 export const banner: BannerView = {
   id: "0195aa00-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
   title: "가을 맞이 전 강의 30% 할인",
-  image: { url: "/globe.svg", width: 1600, height: 600, thumb: "/globe.svg" },
+  image: { url: "/sample/desk-evening.webp", width: 1500, height: 1000 },
+  mobileImage: null,
   linkUrl: "/courses",
   headline: "",
   text: "",
@@ -674,6 +740,8 @@ export const sampleStore = {
     publishedLabel: course.publishedLabel,
   })),
   enrollments: [],
+  manuscripts: [],
+  proofs: sampleData.proofs,
   purchases: [],
   reviews: [],
   questions: [],

@@ -39,7 +39,7 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 
 const meta = {
   id: "product-detail",
-  title: "강의/상품 상세",
+  title: "페어카피/상품 상세",
   component: Route,
   args: { productId: product.id },
   parameters: {

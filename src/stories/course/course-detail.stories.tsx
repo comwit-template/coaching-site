@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import CourseDetail, {
   CourseDetailSkeleton,
 } from "@/services/app/page/course-detail";
-import { CourseList } from "@/services/app/page/courses";
+import Lectures from "@/services/app/page/lectures";
 import { useCatalog } from "@/services/app/state/catalog";
 import { catalog } from "../mocks/app-api/catalog";
 import { course } from "../fixtures";
@@ -28,7 +28,7 @@ function FromListRoute() {
     <>
       <div hidden>
         <Suspense fallback={null}>
-          <CourseList />
+          <Lectures />
         </Suspense>
       </div>
       {firstId ? <Route courseId={firstId} /> : <CourseDetailSkeleton />}
@@ -40,7 +40,7 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 
 const meta = {
   id: "course-detail",
-  title: "강의/강의 상세",
+  title: "페어카피/과정 소개",
   component: Route,
   args: { courseId: course.id },
   parameters: {

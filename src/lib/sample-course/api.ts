@@ -15,16 +15,24 @@ import type { CommunityAPI } from "@/services/app/api/community";
 import type { ContentAPI } from "@/services/app/api/content";
 import type { EnrollmentsAPI } from "@/services/app/api/enrollments";
 import type { OrdersAPI } from "@/services/app/api/orders";
+import type { ManuscriptsAPI } from "@/services/app/api/manuscripts";
 import type { PurchasesAPI } from "@/services/app/api/purchases";
 import type { UserAPI } from "@/services/app/api/user";
+import { manuscriptSchema } from "@/lib/course";
 import { courseSummary, publicSections, sampleData } from "./catalog";
 import {
+  cancelManuscript,
   dateLabel,
   enroll,
+  eraseManuscript,
   findCourse,
   load,
   presentCertificates,
   presentEnrollment,
+  presentAllowance,
+  presentManuscripts,
+  presentSlots,
+  sendManuscript,
   update,
   visitor,
 } from "./visitor";
@@ -81,11 +89,13 @@ function browse<T extends Listed>(
 export const sampleUser: UserAPI = { getMe: async () => visitor };
 
 export const sampleCatalog: CatalogAPI = {
+  teachers: async () => structuredClone(sampleData.instructors),
   categories: async () => structuredClone(sampleData.categories),
   findAll: async (filter, pageable) =>
     paginate(
       browse(sampleData.courses, filter)
         .filter((course) => !filter.level || course.level === filter.level)
+        .filter((course) => !filter.kind || (filter.kind === "coaching") === course.sessions > 0)
         .map((course) => courseSummary(rated(course))),
       pageable,
     ),
@@ -153,10 +163,10 @@ export const sampleEnrollments: EnrollmentsAPI = {
   async player(courseId) {
     const enrollment = presentEnrollment(courseId);
     if (!enrollment) throw new Error("먼저 수강 신청을 해주세요.");
-    const { id, title, slug, sections } = findCourse(courseId);
+    const { id, title, slug, sessions, thumbnail, sections } = findCourse(courseId);
     return structuredClone({
       enrollmentId: enrollment.id,
-      course: { id, title, slug },
+      course: { id, title, slug, sessions, thumbnail },
       sections,
       progress: load().learning[courseId].progress,
       progressPercent: enrollment.progressPercent,
@@ -247,7 +257,7 @@ export const sampleCheckout: CheckoutAPI = {
   async quote({ itemType, itemId, couponCode }) {
     return {
       ...quote(itemType, itemId),
-      couponError: couponCode ? "견본에서는 쿠폰을 쓸 수 없어요." : null,
+      couponError: couponCode ? "지금은 쿠폰을 쓸 수 없어요." : null,
     };
   },
   async prepare({ itemType, itemId }) {
@@ -265,17 +275,17 @@ export const sampleCheckout: CheckoutAPI = {
     const order: OrderView = {
       id,
       number: id,
-      displayNumber: `견본-${String(now).slice(-6)}`,
+      displayNumber: `신청-${String(now).slice(-6)}`,
       customerId: visitor.id,
       customerEmail: visitor.email,
       itemType,
-      itemTypeLabel: course ? "강의" : "상품",
+      itemTypeLabel: course ? (course.sessions ? "코칭" : "강의") : "상품",
       itemId,
       itemTitle,
       courseId: course?.id ?? null,
       productId: product?.id ?? null,
       status: "confirmed",
-      statusLabel: "견본 신청",
+      statusLabel: "신청 완료",
       paymentStatus: "sample",
       paymentLabel: "결제 없음",
       listPrice,
@@ -293,6 +303,7 @@ export const sampleCheckout: CheckoutAPI = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
+      refundLabel: formatMoney(0),
       enrollmentId: course ? `enrollment-${course.id}` : null,
       purchaseId: product ? `purchase-${product.id}` : null,
       history: [],
@@ -315,7 +326,7 @@ export const sampleCheckout: CheckoutAPI = {
               userName: visitor.name,
               orderId: id,
               source: "free",
-              sourceLabel: "견본",
+              sourceLabel: "신청",
               status: "active",
               statusLabel: "구매 완료",
               downloadCount: 0,
@@ -341,7 +352,7 @@ export const sampleCheckout: CheckoutAPI = {
       free: true,
       itemType,
       itemId,
-      continueUrl: course ? `/learn/${course.id}` : "/account/products",
+      continueUrl: course ? (course.sessions ? "/send" : `/learn/${course.id}`) : "/account/products",
       clientKey: "",
       customerKey: "",
       customerEmail: "",
@@ -351,7 +362,7 @@ export const sampleCheckout: CheckoutAPI = {
     };
   },
   confirm: async () => {
-    throw new Error("견본에는 결제가 없어요.");
+    throw new Error("지금은 결제를 받지 않아요.");
   },
 };
 
@@ -359,17 +370,32 @@ export const sampleOrders: OrdersAPI = {
   findAll: async (pageable) => paginate(load().orders, pageable),
   find: async (id) => pick(load().orders, id),
   cancel: async () => {
-    throw new Error("견본 신청은 취소할 것이 없어요.");
+    throw new Error("결제한 금액이 없어 취소할 것이 없어요.");
   },
   requestRefund: async () => {
-    throw new Error("견본 신청은 환불할 것이 없어요.");
+    throw new Error("결제한 금액이 없어 환불할 것이 없어요.");
   },
 };
 export const samplePurchases: PurchasesAPI = {
   findAll: async (pageable) => paginate(load().purchases, pageable),
   downloadLink: async () => {
-    throw new Error("견본에는 내려받을 파일이 없어요.");
+    throw new Error("내려받을 파일이 없어요.");
   },
+};
+
+export const sampleManuscripts: ManuscriptsAPI = {
+  proofs: async () => structuredClone(sampleData.proofs),
+  slots: async () => presentSlots(),
+  allowance: async () => presentAllowance(),
+  findAll: async () => presentManuscripts(),
+  find: async (id) => presentManuscripts().find((item) => item.id === id) ?? null,
+  async send(request) {
+    const parsed = manuscriptSchema.safeParse(request);
+    if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+    return sendManuscript(parsed.data);
+  },
+  cancel: async (id) => cancelManuscript(id),
+  erase: async (id) => eraseManuscript(id),
 };
 
 export const sampleCommunity: CommunityAPI = {

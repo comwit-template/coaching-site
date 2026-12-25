@@ -19,10 +19,12 @@ import {
   type ProductFileView,
   type ProductSummary,
   type ProductView,
+  type ProofView,
   type PurchaseView,
   type EnrollmentView,
   type InstructorView,
   type LessonView,
+  type ManuscriptView,
   type NoticeView,
   type OrderSummary,
   type OrderView,
@@ -40,6 +42,7 @@ import {
   type VideoView,
 } from "@/lib/course";
 import type { ImageAsset } from "@/lib/image";
+import { concernLabel, dayLabel, deleteLabel, manuscriptStatus, seoulDate, slotLabel } from "@/lib/manuscript/desk";
 import type {
   banners,
   instructors,
@@ -56,10 +59,12 @@ import type {
   communityRepository,
   couponRepository,
   enrollmentRepository,
+  manuscriptRepository,
   operationsRepository,
   orderRepository,
   paymentRepository,
   productRepository,
+  proofRepository,
   purchaseRepository,
 } from "@/server/repository";
 import type { CurriculumRow } from "@/server/repository/catalog";
@@ -189,6 +194,8 @@ export function presentCourse(
     id: course.id,
     title: course.title,
     slug: course.slug,
+    sessions: course.sessions,
+    sessionMinutes: course.sessionMinutes,
     summary: course.summary,
     thumbnail: parseImage(course.thumbnail),
     categoryId: course.categoryId,
@@ -271,7 +278,13 @@ export function presentPlayer(
 ): PlayerView {
   return {
     enrollmentId: data.enrollment.id,
-    course: { id: data.course.id, title: data.course.title, slug: data.course.slug },
+    course: {
+      id: data.course.id,
+      title: data.course.title,
+      slug: data.course.slug,
+      sessions: data.course.sessions,
+      thumbnail: parseImage(data.course.thumbnail),
+    },
     sections: presentSections(data.sections, "full"),
     progress: data.progress.map((p) => ({
       lessonId: p.lessonId,
@@ -283,6 +296,43 @@ export function presentPlayer(
     lessonCount: data.course.lessonCount,
     lastLessonId: data.enrollment.lastLessonId,
     certificateId: data.certificateId,
+  };
+}
+/** 원고 한 장. 지운 원고는 부르기 전에 걸러 낸다. */
+export function presentManuscript(
+  row: NonNullable<Awaited<ReturnType<typeof manuscriptRepository.findOne>>>,
+): ManuscriptView {
+  return {
+    id: row.id,
+    body: row.body,
+    concern: row.concern,
+    concernLabel: concernLabel(row.concern),
+    question: row.question,
+    startsAt: row.startsAt.toISOString(),
+    startsLabel: slotLabel(row.startsAt),
+    minutes: row.minutes,
+    courseTitle: row.courseTitle,
+    status: row.status,
+    statusLabel: manuscriptStatus[row.status],
+    marks: JSON.parse(row.marks) as ManuscriptView["marks"],
+    letter: row.letter,
+    sentLabel: dayLabel(seoulDate(row.createdAt)),
+    returnedLabel: row.returnedAt ? dayLabel(seoulDate(row.returnedAt)) : null,
+    deleteLabel: deleteLabel(row.startsAt),
+    canCancel: row.status === "sent" && row.startsAt.getTime() > Date.now(),
+    writer: row.user.name || row.user.email,
+  };
+}
+export function presentProof(row: Awaited<ReturnType<typeof proofRepository.findAll>>[number]): ProofView {
+  return {
+    id: row.id,
+    title: row.title,
+    kind: row.kind,
+    body: row.body,
+    marks: JSON.parse(row.marks) as ProofView["marks"],
+    place: row.place,
+    position: row.position,
+    active: row.active,
   };
 }
 export function presentCertificate(
@@ -364,6 +414,8 @@ export function presentPaymentRow(
 export function presentRefundRequest(
   request: typeof refundRequests.$inferSelect,
   order: typeof orders.$inferSelect,
+  /** 지금 돌려줄 금액. 코칭 과정은 쓴 횟수를 뺀 값이다. */
+  amount: number,
 ): RefundRequestView {
   return {
     id: request.id,
@@ -371,8 +423,8 @@ export function presentRefundRequest(
     displayNumber: formatOrderNumber(order.number),
     customerEmail: order.customerEmail,
     itemTitle: order.itemTitle,
-    amount: order.total,
-    amountLabel: formatMoney(order.total),
+    amount,
+    amountLabel: formatMoney(amount),
     reason: request.reason,
     status: request.status,
     statusLabel: statusLabel(request.status),
@@ -400,9 +452,10 @@ export function presentOrderDetail(
       createdLabel: kstCompactDateTime(r.createdAt),
     })),
     refundRequest: order.refundRequest
-      ? presentRefundRequest(order.refundRequest, order)
+      ? presentRefundRequest(order.refundRequest, order, order.refundAmount)
       : null,
     canRequestRefund: order.canRequestRefund,
+    refundLabel: formatMoney(order.refundAmount),
     enrollmentId: order.enrollment?.id ?? null,
     purchaseId: order.purchase?.id ?? null,
     history: admin
@@ -525,6 +578,7 @@ export function presentBanner(row: typeof banners.$inferSelect): BannerView {
     id: row.id,
     title: row.title,
     image: JSON.parse(row.image) as ImageAsset,
+    mobileImage: parseImage(row.mobileImage),
     linkUrl: row.linkUrl,
     headline: row.headline,
     text: row.text,

@@ -24,57 +24,77 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 
 ---
 
-## Current state: sample platform, database not connected
+## Current state: sample coaching, database not connected
 
-- Tables, migrations and the admin are ready. **The database and storage are not
-  connected yet**, and every course, price and instructor on screen is a sample.
+- Fair Copy is one writing coach's site for office workers: they send one paragraph, book a
+  time and get it back with proofreading marks. Tables, migrations and the admin are ready.
+  **The database and storage are not connected yet**, and every program, price, manuscript
+  and the coach on screen is a sample.
 - `src/lib/course-mode.ts` decides. Unless `NEXT_PUBLIC_COURSE_MODE=live`,
-  `src/services/app/state/source.ts` picks `src/lib/sample-course`, and enrolments,
-  progress, questions and reviews stay in the visitor's browser. There is no login or
-  payment, and the account pages render only in the browser (`VisitorOnly`).
-- Until then, change courses, curriculum, instructors, bundles, banners and notices in
-  `src/lib/sample-course/items.ts`, pictures in `public/sample/`, and the platform name,
-  contact hours and operator details in `src/lib/site-info.ts`.
+  `src/services/app/state/source.ts` picks `src/lib/sample-course`, and sent manuscripts,
+  booked times, enrolments, progress and questions stay in the visitor's browser. There is
+  no login or payment, and `/manuscripts` and the account pages render only in the browser
+  (`VisitorOnly`).
+- Until then, change programs, lectures, the coach, the bundle, the desk photo and notices in
+  `src/lib/sample-course/items.ts`, the first-screen text, sample corrections and coach hours
+  in `src/lib/sample-course/proofs.ts`, pictures in `public/sample/`, and the name, meeting,
+  period, refund terms and operator details in `src/lib/site-info.ts`.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
   message below (`src/lib/setup-prompt.ts`). Keep the three copies identical.
 - **Tell a new owner where they are.** When a conversation starts without a clear task,
-  or after the first request is done, say once in two short sentences that the platform
-  is running on samples with no database or image storage yet, and give this message to
-  copy and fill in:
+  or after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or picture storage yet, and give this message to copy
+  and fill in:
 
-  > 이 사이트를 우리 강의에 맞게 바꿔 줘.
+  > 이 사이트를 우리 코칭에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 문의 시간:
-  > 대표 강의와 가격:
-  > 강사 이름과 소개:
+  > 코칭 이름:
+  > 어떤 글을 함께 고치는지:
+  > 횟수와 한 번에 걸리는 시간, 가격:
+  > 코치 소개:
+  > 만나는 방법과 비는 시간:
+  > 글을 보관하고 지우는 기준:
+  > 환불 기준:
   > 원하는 색이나 분위기:
   >
-  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 강의를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 이미지 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 견본 원고를 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 수강 신청을 받게 바꿔서 배포해 줘.
 
   Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_COURSE_MODE=live`.
 - That message, filled in or not, means the whole `open-course` skill: check what was
-  given, ask for the blanks once, fit the platform to the business, connect both
-  resources, copy it with `pnpm seed:catalog`, prepare the admin, switch and publish.
-- "DB 연동해줘", "스토리지 연동해줘", or a request to edit courses in the admin, start
-  selling or take enrolments mean the same skill from its connect step, with the sample
-  as it is.
+  given, ask for the blanks once, fit the site to the coaching, connect both resources,
+  copy it with `pnpm seed:catalog`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to edit manuscripts or programs in the
+  admin, start selling or take enrolments mean the same skill from its connect step, with
+  the sample as it is.
 - Never add a second sample path or connect sample enrolments to payment.
-- The home shows the admin's banners first (low, swipeable, with optional text), then
-  categories and courses straight after. Do not fill the first screen with one static
-  picture.
 
-## First course platform request
+## Manuscripts, marks and the coach's time
 
-For the first learner-screen request in a generated project, use the `course-setup`
-skill while it is installed. It settles the brand from the project's references,
-preserves course/enrollment/payment/admin behavior, shapes the sample platform and
-removes only its own bootstrap files after successful checks. Do not run that
-one-time cleanup in this source repository.
+- **The first screen is one sheet of manuscript paper** (20 cells by 10 rows; phones have
+  their own text at 10 by 12). Scrolling corrects it. Never replace it with a photo, a course
+  grid or a banner. The corrected text is the site's introduction, so it must read well alone.
+- One cell is one grapheme (`toCells`). Screens, the 200-character limit, marks, the server
+  and tests all count with it; never use `string.length` for manuscripts.
+- Marks (`cut`, `swap`, `add`, `move`, `note`) hold cell numbers of the original text.
+  `readProof` gives the clean text and where each letter goes, `drawMark` draws the pen.
+  Do not store corrected text separately or draw marks as pictures.
+- `WritingPad` shows cells for one hidden `textarea`. **Do not change its value while Korean is
+  being composed**; it is trimmed after composition ends. Keep paste, arrow keys, dragging
+  and the 붙여넣기 button working.
+- Screen readers get sentences: the cells and pen are `aria-hidden`, the text is read once from
+  a hidden paragraph, and each mark is a button with its reason.
+- Rules for times and counts live in `src/lib/manuscript/desk.ts` and are shared by the sample
+  and the server. `manuscriptRepository.send` counts again inside `atomic`, and a unique index
+  keeps one person per time.
+- A coaching program is a course with `sessions > 0` and no lessons. Refunds return only the
+  unused times (`refundable`).
+- Manuscripts are private: owner and admin only, never in logs, metadata or share pictures.
+  `manuscriptRepository.purge` empties them after `KEEP_DAYS`; it runs with
+  `/cron/expire-orders`. Never publish a customer's text as a sample without permission.
+- Do not write the customer's text for them, promise acceptance, promotion or publication, or
+  invent the coach's career, the number of corrected texts or reviews.
 
 ## Development Flow
 

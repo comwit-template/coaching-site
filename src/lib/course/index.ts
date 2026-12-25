@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SHEET_CELLS, checkMarks, isBlank, toCells } from "@/lib/manuscript/proof";
 
 export const entityId = z.string().uuid();
 export const requestKey = z
@@ -57,6 +58,9 @@ export const courseSchema = z
     slug,
     categoryId: entityId.nullable().default(null),
     instructorId: entityId.nullable().default(null),
+    /** 코칭 횟수. 0 이면 레슨을 듣는 짧은 강의다. */
+    sessions: z.number().int().min(0).max(50).default(0),
+    sessionMinutes: z.number().int().min(0).max(240).default(0),
     summary: z.string().trim().max(300).default(""),
     description: html,
     thumbnail: imageSchema.nullable().default(null),
@@ -75,11 +79,17 @@ export const courseSchema = z
         message: "할인가는 정가보다 낮아야 합니다.",
       });
     const lessons = value.sections.flatMap((s) => s.lessons);
-    if (value.status === "published" && !lessons.length)
+    if (value.sessions > 0 && value.sessionMinutes === 0)
+      ctx.addIssue({
+        code: "custom",
+        path: ["sessionMinutes"],
+        message: "코칭 한 번에 걸리는 시간을 적어 주세요.",
+      });
+    if (value.status === "published" && !lessons.length && value.sessions === 0)
       ctx.addIssue({
         code: "custom",
         path: ["status"],
-        message: "레슨이 하나 이상 있어야 공개할 수 있습니다.",
+        message: "레슨이나 코칭 횟수가 있어야 공개할 수 있습니다.",
       });
     const ids = lessons.map((l) => l.id).filter(Boolean);
     if (new Set(ids).size !== ids.length)
@@ -312,10 +322,73 @@ export const noticeSchema = z.object({
   pinned: z.boolean().default(false),
   status: z.enum(["draft", "published"]).default("draft"),
 });
+// ── 원고와 교정 ──────────────────────────────────────────────────
+/** 한 문단은 200칸까지다. 화면과 서버가 같은 방법으로 센다. */
+export const manuscriptBody = z
+  .string()
+  .max(4000)
+  .transform((value) => toCells(value).join(""))
+  .refine((value) => toCells(value).filter((cell) => !isBlank(cell)).length >= 10, "열 글자는 넘게 적어 주세요.")
+  .refine((value) => toCells(value).length <= SHEET_CELLS, `한 번에 ${SHEET_CELLS}자까지 보낼 수 있어요.`);
+export const concernSchema = z.enum(["long", "awkward", "start"]);
+export const manuscriptSchema = z.object({
+  body: manuscriptBody,
+  concern: concernSchema,
+  question: z.string().trim().max(300, "덧붙이는 말은 300자까지예요.").default(""),
+  startsAt: z.string().datetime({ message: "시간을 골라 주세요." }),
+  /** 원고를 언제까지 보관하는지 읽고 동의했다. */
+  agreed: z.literal(true, { message: "원고 보관에 동의해 주세요." }),
+});
+const markSchema = z.object({
+  id: z.string().min(1).max(40),
+  kind: z.enum(["cut", "swap", "add", "move", "note"]),
+  from: z.number().int().min(0).max(400),
+  to: z.number().int().min(0).max(400),
+  text: z.string().max(SHEET_CELLS).optional(),
+  at: z.number().int().min(0).max(400).optional(),
+  reason: z.string().trim().min(1, "고친 이유를 적어 주세요.").max(300),
+});
+const marksOn = (value: { body: string; marks: z.infer<typeof markSchema>[] }, ctx: z.RefinementCtx) => {
+  try {
+    checkMarks(toCells(value.body).length, value.marks);
+  } catch (error) {
+    ctx.addIssue({ code: "custom", path: ["marks"], message: error instanceof Error ? error.message : "부호를 확인해 주세요." });
+  }
+};
+/** 코치가 고친 원고를 돌려준다. */
+export const returnSchema = z.object({
+  id: entityId,
+  marks: z.array(markSchema).min(1, "부호를 하나 이상 남겨 주세요.").max(60),
+  letter: z.string().trim().max(1000).default(""),
+});
+/** 견본과 첫 화면의 원고. */
+export const proofSchema = z
+  .object({
+    id: entityId.optional(),
+    title: z.string().trim().min(1).max(60),
+    kind: z.string().trim().max(20).default(""),
+    body: z
+      .string()
+      .max(4000)
+      .transform((value) => toCells(value).join(""))
+      .refine((value) => value.trim().length > 0, "원고를 적어 주세요.")
+      .refine((value) => toCells(value).length <= SHEET_CELLS, `원고는 ${SHEET_CELLS}자까지예요.`),
+    marks: z.array(markSchema).max(60).default([]),
+    place: z.enum(["hero", "hero-phone", "sample"]).default("sample"),
+    position: z.number().int().min(0).max(1000).default(0),
+    active: z.boolean().default(true),
+  })
+  .superRefine(marksOn);
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "시각은 19:00 처럼 적어 주세요.");
+export const coachHoursSchema = z.object({
+  weekly: z.array(z.array(clock).max(24)).length(7),
+  daysOff: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(366),
+});
 export const bannerSchema = z.object({
   id: entityId.optional(),
   title: z.string().trim().min(1).max(80),
   image: imageSchema,
+  mobileImage: imageSchema.nullable().default(null),
   linkUrl: z.string().trim().max(500).default(""),
   headline: z.string().trim().max(60).default(""),
   text: z.string().trim().max(120).default(""),
@@ -351,6 +424,8 @@ export const courseFilterSchema = z.object({
   search: z.string().trim().max(120).default(""),
   category: z.string().trim().max(80).default(""),
   level: z.string().max(20).default(""),
+  /** 횟수로 만나는 코칭과 레슨을 듣는 짧은 강의를 나눈다. */
+  kind: z.enum(["", "coaching", "lecture"]).default(""),
   sort: z
     .enum(["latest", "popular", "rating", "price_asc", "price_desc"])
     .default("latest"),
@@ -386,6 +461,10 @@ export type QuestionInput = z.infer<typeof questionSchema>;
 export type CommentInput = z.infer<typeof commentSchema>;
 export type QuestionStatusInput = z.infer<typeof questionStatusSchema>;
 export type NoticeInput = z.infer<typeof noticeSchema>;
+export type ManuscriptInput = z.infer<typeof manuscriptSchema>;
+export type ReturnInput = z.infer<typeof returnSchema>;
+export type ProofInput = z.infer<typeof proofSchema>;
+export type CoachHoursInput = z.infer<typeof coachHoursSchema>;
 export type BannerInput = z.infer<typeof bannerSchema>;
 export type ListFilter = z.infer<typeof listFilterSchema>;
 export type EnrollmentFilter = z.infer<typeof enrollmentFilterSchema>;

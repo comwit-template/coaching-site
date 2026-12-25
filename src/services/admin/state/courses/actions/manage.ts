@@ -116,15 +116,15 @@ export const manageActions = action<ManageActions>(({ state }) => {
           ok = true;
           await this.model.instructors.refetch();
         },
-        "강사를 저장했습니다.",
+        "코치를 저장했습니다.",
       );
       return ok;
     }
     async removeInstructor(id: string) {
       if (
         !(await popup.confirm({
-          title: "강사를 삭제할까요?",
-          description: "연결된 강의의 강사 정보가 비워집니다.",
+          title: "코치를 삭제할까요?",
+          description: "연결된 강의의 코치 정보가 비워집니다.",
           destructive: true,
         }))
       )
@@ -135,7 +135,7 @@ export const manageActions = action<ManageActions>(({ state }) => {
           await adminCourses.removeInstructor(id);
           await this.model.instructors.refetch();
         },
-        "강사를 삭제했습니다.",
+        "코치를 삭제했습니다.",
       );
     }
   }

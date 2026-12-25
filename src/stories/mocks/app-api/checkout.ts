@@ -165,6 +165,7 @@ export const checkout = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
+      refundLabel: "0원",
       enrollmentId: null,
       purchaseId: null,
       history: [

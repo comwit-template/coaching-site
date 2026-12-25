@@ -17,8 +17,8 @@ export function CheckoutBodyBones() {
 
 export function CheckoutSkeleton() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">{siteText.pages["checkout"]}</h1>
+    <main className="fc-page">
+      <h1 className="fc-page-title">{siteText.pages["checkout"]}</h1>
       <CheckoutBodyBones />
     </main>
   );

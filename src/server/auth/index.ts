@@ -8,6 +8,10 @@ export async function requireAdmin() {
     throw new ActionError("관리자 로그인이 필요합니다.");
   return session.user;
 }
+/** 로그인하지 않아도 되는 화면에서 쓴다. */
+export async function findCustomer() {
+  return (await getAppServerSession())?.user ?? null;
+}
 export async function requireCustomer() {
   const session = await getAppServerSession();
   if (!session?.user) throw new ActionError("로그인이 필요합니다.");

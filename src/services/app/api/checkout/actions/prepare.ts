@@ -3,7 +3,7 @@ import { createAction } from "@/lib/utils";
 import type * as Types from "../types";
 import * as input from "@/lib/course";
 import { courseAction } from "@/server/course";
-import { orderRepository } from "@/server/repository";
+import { catalogRepository, orderRepository } from "@/server/repository";
 import { requireCustomer } from "@/server/auth";
 import { getPaymentConfiguration } from "@/server/payments";
 async function _prepare(request: Types.CheckoutInput): Promise<Types.CheckoutView> {
@@ -16,7 +16,11 @@ async function _prepare(request: Types.CheckoutInput): Promise<Types.CheckoutVie
     );
     const itemId = order.courseId ?? order.productId ?? "";
     const continueUrl =
-      order.itemType === "course" ? `/learn/${itemId}` : "/account/products";
+      order.itemType === "course"
+        ? (await catalogRepository.isCoaching(itemId))
+          ? "/send"
+          : `/learn/${itemId}`
+        : "/account/products";
     if (order.total === 0)
       return {
         id: order.id,

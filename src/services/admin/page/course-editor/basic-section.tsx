@@ -33,6 +33,28 @@ export function BasicSection(props: {
             required
           />
         </TextField>
+        <TextField label="코칭 횟수" helperText="레슨을 듣는 짧은 강의면 0">
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={50}
+            value={d.sessions}
+            onChange={(e) => props.onChange({ sessions: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })}
+          />
+        </TextField>
+        <TextField label="한 번에 걸리는 시간(분)">
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={240}
+            step={5}
+            disabled={d.sessions === 0}
+            value={d.sessionMinutes}
+            onChange={(e) => props.onChange({ sessionMinutes: Math.max(0, Math.trunc(Number(e.target.value) || 0)) })}
+          />
+        </TextField>
         <TextField label="강의 주소" helperText="영문 소문자, 숫자, 하이픈" required>
           <Input
             value={d.slug}
@@ -61,14 +83,14 @@ export function BasicSection(props: {
             </SelectContent>
           </Select>
         </TextField>
-        <TextField label="강사">
+        <TextField label="코치">
           <Select
             value={d.instructorId ?? "none"}
             onValueChange={(value) =>
               props.onChange({ instructorId: value === "none" ? null : value })
             }
           >
-            <SelectTrigger className="w-full" aria-label="강사">
+            <SelectTrigger className="w-full" aria-label="코치">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

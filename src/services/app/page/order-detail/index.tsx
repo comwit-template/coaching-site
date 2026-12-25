@@ -25,13 +25,13 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
 
   if (detail.isError)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="fc-page">
+        <h1 className="fc-page-title">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-destructive">
           {detail.error}{" "}
-          <Link href="/login" className="underline">
+          <Link href="/login" className="fc-more">
             {siteText.pages["login"]}
           </Link>
         </p>
@@ -39,8 +39,8 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
   if (!order)
     return (
-      <main className="mx-auto w-full max-w-5xl px-6 py-16">
-        <h1 className="text-display-sm text-balance">
+      <main className="fc-page">
+        <h1 className="fc-page-title">
           {siteText.pages["order-detail"]}
         </h1>
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
@@ -48,12 +48,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
     );
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="fc-page">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["order-detail"]} · {order.displayNumber} ·{" "}
         {order.itemTypeLabel}
       </p>
-      <h1 className="mt-2 text-display-sm text-balance">{order.itemTitle}</h1>
+      <h1 className="fc-page-title">{order.itemTitle}</h1>
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
         <dt className="text-muted-foreground">상태</dt>
         <dd>{order.statusLabel} · {order.paymentLabel}</dd>
@@ -130,7 +130,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       <section className="mt-8 flex flex-col gap-3">
         {order.enrollmentId && order.courseId ? (
           <Button asChild variant="outline" className="w-fit">
-            <Link href={`/learn/${order.courseId}`}>{siteText.pages["learn"]}</Link>
+            <Link href={`/learn/${order.courseId}`}>이어서 하기</Link>
           </Button>
         ) : null}
         {order.purchaseId ? (
@@ -157,6 +157,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
         ) : null}
         {order.canRequestRefund ? (
           <div className="flex max-w-lg flex-col gap-2">
+            <p className="text-body">지금 환불하면 {order.refundLabel}을 돌려받아요.</p>
             <TextField label="환불 사유" required>
               <Textarea
                 value={reason}
@@ -193,7 +194,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       ) : null}
 
       <p className="mt-8 text-body-sm">
-        <Link href="/account/orders" className="underline">
+        <Link href="/account/orders" className="fc-more">
           {siteText.pages["orders"]}
         </Link>
       </p>

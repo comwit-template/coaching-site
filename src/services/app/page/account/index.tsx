@@ -14,8 +14,8 @@ export default function Account() {
     actions: state.actions,
   }));
   return (
-    <main className="course-narrow">
-      <h1 className="course-title">{siteText.pages.account}</h1>
+    <main className="fc-narrow">
+      <h1 className="fc-page-title">{siteText.pages.account}</h1>
       {user.me ? (
         <div className="space-y-6">
           <p className="text-body">{user.me.name}</p>
@@ -38,8 +38,8 @@ export default function Account() {
           </div>
           {sampleCourse ? (
             <p className="text-body-sm text-soft-foreground">
-              견본 플랫폼이라 로그인 없이 볼 수 있어요. 신청과 진도는 이
-              브라우저에만 남아요.
+              지금은 로그인하지 않아도 볼 수 있어요. 신청한 과정과 보낸 원고는
+              이 브라우저에 남습니다.
             </p>
           ) : (
             <Button

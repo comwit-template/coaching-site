@@ -10,6 +10,7 @@ import {
   type CourseSummary,
   type CourseView,
   type CategoryView,
+  type InstructorView,
   type ReviewView,
   type QuestionView,
   type ProductSummary,
@@ -30,7 +31,7 @@ export const domain = model<DomainState>({
     queryFn: (arg) => api.findAll(arg.filter, arg.pageable),
     placeholderData: keepPreviousData,
   }),
-  filter: { search: "", category: "", level: "", sort: "latest" },
+  filter: { search: "", category: "", level: "", kind: "", sort: "latest" },
   page: 1,
   isSaving: false,
   error: null,
@@ -46,6 +47,10 @@ export const domain = model<DomainState>({
   categories: query<CategoryView[]>({
     initialData: [],
     queryFn: () => api.categories(),
+  }),
+  teachers: query<InstructorView[]>({
+    initialData: [],
+    queryFn: () => api.teachers(),
   }),
   reviews: query<Pageable<ReviewView>, ReviewArgs>({
     initialData: emptyPage<ReviewView>(),

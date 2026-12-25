@@ -5,6 +5,7 @@ import { z } from "zod";
 import { config } from "@/server/config";
 import { requireCustomer } from "@/server/auth";
 import {
+  manuscriptRepository,
   orderRepository,
   paymentRepository,
   CourseError,
@@ -120,6 +121,10 @@ export async function courseMaintenance(request: Request) {
     return new Response(null, { status: 401 });
   const url = new URL(request.url);
   if (url.pathname.endsWith("/expire-orders"))
-    return Response.json({ expired: await orderRepository.expirePending() });
+    return Response.json({
+      expired: await orderRepository.expirePending(),
+      // 보관 기한이 지난 원고를 같은 때에 지운다.
+      erased: await manuscriptRepository.purge(),
+    });
   return Response.json(await paymentRepository.reconcilePending());
 }

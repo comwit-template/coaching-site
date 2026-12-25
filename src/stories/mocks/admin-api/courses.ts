@@ -65,6 +65,8 @@ export const adminCourses = {
       id,
       title: input.title,
       slug: input.slug,
+      sessions: input.sessions,
+      sessionMinutes: input.sessionMinutes,
       summary: input.summary,
       thumbnail: input.thumbnail,
       categoryId: input.categoryId,
@@ -110,7 +112,13 @@ export const adminCourses = {
     else db.courses.unshift(course);
     if (db.player.course.id === id)
       Object.assign(db.player, {
-        course: { id, title: course.title, slug: course.slug },
+        course: {
+          id,
+          title: course.title,
+          slug: course.slug,
+          sessions: course.sessions,
+          thumbnail: course.thumbnail,
+        },
         sections,
         lessonCount: lessons.length,
       });

@@ -27,6 +27,8 @@ export function resetApiMocks(next: ApiMockOptions = {}) {
       categories: [],
       instructors: [],
       enrollments: [],
+      manuscripts: [],
+      proofs: [],
       certificates: [],
       products: [],
       purchases: [],

@@ -4,6 +4,7 @@ import { community as liveCommunity } from "@/services/app/api/community";
 import { content as liveContent } from "@/services/app/api/content";
 import { enrollments as liveEnrollments } from "@/services/app/api/enrollments";
 import { orders as liveOrders } from "@/services/app/api/orders";
+import { manuscripts as liveManuscripts } from "@/services/app/api/manuscripts";
 import { purchases as livePurchases } from "@/services/app/api/purchases";
 import { user as liveUser } from "@/services/app/api/user";
 import {
@@ -13,6 +14,7 @@ import {
   sampleContent,
   sampleEnrollments,
   sampleOrders,
+  sampleManuscripts,
   samplePurchases,
   sampleUser,
 } from "@/lib/sample-course";
@@ -28,5 +30,6 @@ export const community = sampleCourse ? sampleCommunity : liveCommunity;
 export const content = sampleCourse ? sampleContent : liveContent;
 export const enrollments = sampleCourse ? sampleEnrollments : liveEnrollments;
 export const orders = sampleCourse ? sampleOrders : liveOrders;
+export const manuscripts = sampleCourse ? sampleManuscripts : liveManuscripts;
 export const purchases = sampleCourse ? samplePurchases : livePurchases;
 export const user = sampleCourse ? sampleUser : liveUser;

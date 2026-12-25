@@ -16,14 +16,14 @@ export default function Certificate({ certificateId }: { certificateId: string }
   const query = enrollments.certificate;
   const certificate = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
+    <main className="fc-page">
+      <h1 className="fc-page-title">
         {siteText.pages["certificate"]}
       </h1>
       {query.isError ? (
         <p className="mt-8 text-body text-destructive">
           {query.error}{" "}
-          <Link href="/login" className="underline">
+          <Link href="/login" className="fc-more">
             {siteText.pages["login"]}
           </Link>
         </p>
@@ -35,7 +35,7 @@ export default function Certificate({ certificateId }: { certificateId: string }
           <dd>{certificate.number}</dd>
           <dt className="text-muted-foreground">강의</dt>
           <dd>{certificate.courseTitle}</dd>
-          <dt className="text-muted-foreground">강사</dt>
+          <dt className="text-muted-foreground">코치</dt>
           <dd>{certificate.instructorName ?? "—"}</dd>
           <dt className="text-muted-foreground">수강생</dt>
           <dd>{certificate.userName}</dd>
@@ -46,7 +46,7 @@ export default function Certificate({ certificateId }: { certificateId: string }
         </dl>
       )}
       <p className="mt-8 text-body-sm">
-        <Link href="/account/courses" className="underline">
+        <Link href="/account/courses" className="fc-more">
           {siteText.pages["my-courses"]}
         </Link>
       </p>

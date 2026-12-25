@@ -1,6 +1,6 @@
 {
   "id": "session_test_001",
-  "name": "my-app",
+  "name": "fair-copy",
   "version": "1.0.0",
   "private": true,
   "imports": {
@@ -23,6 +23,7 @@
     "storybook:build": "storybook build -o storybook-static",
     "test": "vitest run",
     "seed:catalog": "node scripts/run-server-script.mjs seed:catalog",
+    "brand:icons": "node scripts/brand-icons.mjs",
     "admin:create": "node scripts/run-server-script.mjs admin:create",
     "admin:path": "node .agents/scripts/setup-admin-path.mjs",
     "validate:storybook": "tsc --project .storybook/tsconfig.json --noEmit && oxlint .storybook",
@@ -34,6 +35,8 @@
     "@brrrd/adapter": "^0.2.1",
     "@comwit/state": "2.8.1",
     "@comwit/ui": "0.13.0",
+    "@fontsource/im-fell-dw-pica": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
     "@gsap/react": "^2.1.1",
     "@hookform/resolvers": "^5.2.2",
     "@libsql/client": "^0.17.4",

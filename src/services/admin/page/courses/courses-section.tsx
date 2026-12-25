@@ -152,7 +152,7 @@ export function CoursesSection(props: CoursesSectionProps) {
             />
             <IconAction
               icon={UserRound}
-              label="강사 관리"
+              label="코치 관리"
               onClick={props.onInstructors}
               variant="outline"
             />

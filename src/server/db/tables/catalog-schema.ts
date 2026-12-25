@@ -46,6 +46,10 @@ export const courses = sqliteTable(
     instructorId: text("instructor_id").references(() => instructors.id),
     title: text("title").notNull(),
     slug: text("slug").notNull(),
+    /** 코칭 횟수. 0 이면 레슨을 듣는 짧은 강의다. */
+    sessions: integer("sessions").notNull().default(0),
+    /** 코칭 한 번에 걸리는 시간(분). */
+    sessionMinutes: integer("session_minutes").notNull().default(0),
     summary: text("summary").notNull().default(""),
     /** TipTap HTML */
     description: text("description").notNull().default(""),

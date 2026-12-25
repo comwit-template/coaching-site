@@ -19,7 +19,7 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
   const query = content.notice;
   const notice = query.data;
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
+    <main className="fc-page">
       <p className="text-body-sm text-muted-foreground">
         {siteText.pages["notice-detail"]}
       </p>
@@ -29,7 +29,7 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
         <p className="mt-8 text-body text-muted-foreground">{courseText.empty}</p>
       ) : (
         <>
-          <h1 className="mt-2 text-display-sm text-balance">{notice.title}</h1>
+          <h1 className="fc-page-title">{notice.title}</h1>
           <p className="mt-1 text-body-sm text-muted-foreground">
             {notice.publishedLabel ?? notice.createdLabel}
           </p>
@@ -40,7 +40,7 @@ export default function NoticeDetail({ noticeId }: { noticeId: string }) {
         </>
       )}
       <p className="mt-8 text-body-sm">
-        <Link href="/notices" className="underline">
+        <Link href="/notices" className="fc-more">
           {siteText.pages["notices"]}
         </Link>
       </p>

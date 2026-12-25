@@ -22,7 +22,13 @@ export const enrollments = {
     const course = findItem(db.courses, courseId);
     return {
       enrollmentId: enrollment.id,
-      course: { id: course.id, title: course.title, slug: course.slug },
+      course: {
+        id: course.id,
+        title: course.title,
+        slug: course.slug,
+        sessions: course.sessions,
+        thumbnail: course.thumbnail,
+      },
       sections: course.sections,
       progress: [],
       progressPercent: enrollment.progressPercent,

@@ -49,7 +49,8 @@ export const catalog = {
     let items = published(db).filter(
       (course) =>
         (!slug || course.categoryId === categoryId) &&
-        (!filter.level || course.level === filter.level),
+        (!filter.level || course.level === filter.level) &&
+        (!filter.kind || (filter.kind === "coaching") === course.sessions > 0),
     );
     items = [...items].sort((a, b) => {
       switch (filter.sort) {
@@ -73,6 +74,7 @@ export const catalog = {
     return course ? withEnrollment(db, course) : null;
   }),
   categories: mockApi<CatalogAPI["categories"]>((db) => db.categories),
+  teachers: mockApi<CatalogAPI["teachers"]>((db) => db.instructors),
   reviews: mockApi<CatalogAPI["reviews"]>((db, courseId, page) =>
     paginate(
       db.reviews.filter(

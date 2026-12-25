@@ -33,6 +33,8 @@ export const banners = sqliteTable(
     id: id(),
     title: text("title").notNull(),
     image: text("image").notNull(),
+    /** 휴대폰에서 쓰는 세로 사진. 없으면 `image` 를 쓴다. */
+    mobileImage: text("mobile_image"),
     linkUrl: text("link_url").notNull().default(""),
     /** 사진 위에 얹는 문구. 제목을 비우면 사진만 나온다(글자가 들어간 사진). */
     headline: text("headline").notNull().default(""),

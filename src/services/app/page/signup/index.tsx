@@ -18,8 +18,8 @@ function SignupForm() {
   const user = useUser((s) => ({ busy: s.isLoading, actions: s.actions }));
   const [error, setError] = useState("");
   return (
-    <main className="course-narrow">
-      <h1 className="course-title">{title}</h1>
+    <main className="fc-narrow">
+      <h1 className="fc-page-title">{title}</h1>
       <form
         className="space-y-5"
         onSubmit={async (event) => {

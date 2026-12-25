@@ -31,6 +31,7 @@ import {
 } from "@/lib/course";
 import { enroll, findActive } from "./enrollments";
 import * as coupons from "./coupons";
+import { refundable } from "./payments";
 import * as purchaseRepository from "./purchases";
 import { record as recordLead } from "./leads";
 import {
@@ -128,13 +129,18 @@ export async function findById(id: string, customerId?: string) {
     payment?.approvedAt !== undefined &&
     Date.now() - payment.approvedAt.getTime() <=
       settings.refundWindowDays * 24 * 60 * 60_000;
+  const refundAmount = payment ? await refundable(db, order, payment.amount) : 0;
+  const [course] = order.courseId
+    ? await db.select({ sessions: courses.sessions }).from(courses).where(eq(courses.id, order.courseId))
+    : [];
   const canRequestRefund = Boolean(
     order.status === "confirmed" &&
       order.paymentStatus === "paid" &&
       payment?.status === "done" &&
       !payment.pendingRefundId &&
-      withinWindow &&
-      (enrollment?.progressPercent ?? 0) < settings.refundProgressLimit &&
+      (course?.sessions
+        ? refundAmount > 0
+        : withinWindow && (enrollment?.progressPercent ?? 0) < settings.refundProgressLimit) &&
       requestRows[0]?.status !== "pending",
   );
   return {
@@ -145,6 +151,7 @@ export async function findById(id: string, customerId?: string) {
     enrollment,
     purchase: purchaseRows[0] ?? null,
     canRequestRefund,
+    refundAmount,
     history,
   };
 }

@@ -67,7 +67,7 @@ export function LessonEditor(props: {
           disabled={props.busy}
         />
       </div>
-      <div className="grid gap-3 sm:grid-cols-[8rem_1fr_6rem_6rem_auto] sm:items-end">
+      <div className="grid gap-3 sm:grid-cols-[7rem_1fr_5rem_5rem_6rem_auto] sm:items-end">
         <TextField label="영상">
           <Select
             value={l.video?.provider ?? "none"}

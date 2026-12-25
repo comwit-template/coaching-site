@@ -6,6 +6,7 @@ import {
   count,
   desc,
   eq,
+  gt,
   inArray,
   isNull,
   like,
@@ -107,6 +108,7 @@ export async function findPublic(filter: CourseFilter, pageable: PageRequest) {
     filter.level
       ? eq(courses.level, filter.level as CourseInput["level"])
       : undefined,
+    filter.kind ? (filter.kind === "coaching" ? gt(courses.sessions, 0) : eq(courses.sessions, 0)) : undefined,
     filter.search
       ? or(
           like(courses.title, `%${filter.search}%`),
@@ -267,6 +269,8 @@ export async function save(input: CourseInput, actorId: string) {
       slug: input.slug,
       categoryId: input.categoryId,
       instructorId: input.instructorId,
+      sessions: input.sessions,
+      sessionMinutes: input.sessions ? input.sessionMinutes : 0,
       summary: input.summary,
       description: input.description,
       thumbnail: input.thumbnail ? JSON.stringify(input.thumbnail) : null,
@@ -483,4 +487,11 @@ export async function removeInstructor(id: string, actorId: string) {
     );
     add(audit(tx, actorId, "instructor.removed", id));
   });
+}
+
+/** 레슨을 듣는 강의가 아니라 횟수로 만나는 코칭인지. */
+export async function isCoaching(id: string) {
+  const db = await getDb();
+  const [row] = await db.select({ sessions: courses.sessions }).from(courses).where(eq(courses.id, id));
+  return Boolean(row?.sessions);
 }

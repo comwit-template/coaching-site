@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { useCheckout, type ItemType } from "@/services/app/state/checkout";
 import { useUser } from "@/services/app/state/user";
 import { sampleCourse } from "@/lib/course-mode";
-import { siteText, courseText } from "@/lib/ui-text";
+import { formatMoney } from "@/lib/course";
+import { sessionRefundText, siteInfo } from "@/lib/site-info";
+import { useCatalog } from "@/services/app/state/catalog";
+import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Input } from "@/lib/components/ui/input";
 import { Alert } from "@/lib/components/ui/alert";
@@ -45,6 +48,8 @@ export default function Checkout({
     error: state.error,
     actions: state.actions,
   }));
+  const course = useCatalog((state) => (itemType === "course" ? state.detail.load(itemId) : state.detail)).data;
+  const coaching = itemType === "course" && Boolean(course?.sessions);
   const quote = checkout.quote;
   const data = quote.data;
   const actions = checkout.actions;
@@ -54,9 +59,9 @@ export default function Checkout({
     itemType === "course"
       ? siteText.pages["course-detail"]
       : siteText.pages["product-detail"];
-  const continueHref = itemType === "course" ? `/learn/${itemId}` : "/account/products";
+  const continueHref = itemType === "course" ? (coaching ? "/send" : `/learn/${itemId}`) : "/account/products";
   const continueLabel =
-    itemType === "course" ? siteText.pages["learn"] : siteText.pages["my-products"];
+    itemType === "course" ? (coaching ? siteText.pages.send : siteText.pages["learn"]) : siteText.pages["my-products"];
 
   // 화면을 떠나면 준비된 주문·위젯을 비운다(다른 상품 결제에 옛 주문이 섞이지 않도록).
   // actions 는 ref 로 들고 있어 재렌더마다 cleanup 이 돌아 위젯을 지우는 일이 없다.
@@ -86,10 +91,8 @@ export default function Checkout({
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-16">
-      <h1 className="text-display-sm text-balance">
-        {siteText.pages["checkout"]}
-      </h1>
+    <main className="fc-narrow checkout">
+      <h1 className="fc-page-title">{siteText.pages["checkout"]}</h1>
 
       {quote.isError ? (
         // 쿠폰 형식 오류(4자 미만·허용 외 문자)는 서버 검증에서 바로 던지므로 여기로 온다. 쿠폰을 지워 되돌릴 수 있어야 한다.
@@ -107,7 +110,7 @@ export default function Checkout({
               쿠폰 제거
             </Button>
           ) : (
-            <Link href="/login" className="text-body-sm underline">
+            <Link href="/login" className="fc-more">
               {siteText.pages["login"]}
             </Link>
           )}
@@ -116,30 +119,43 @@ export default function Checkout({
         <CheckoutBodyBones />
       ) : (
         <>
-          <section className="mt-8">
-            <p className="text-body-sm text-muted-foreground">
-              {data.itemType === "course" ? courseText.courses : courseText.products}
-            </p>
-            <p className="text-title-md">{data.itemTitle}</p>
-            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
-              <dt className="text-muted-foreground">정가</dt>
-              <dd>{data.listPriceLabel}</dd>
-              <dt className="text-muted-foreground">쿠폰 할인</dt>
-              <dd>
-                {data.couponDiscountLabel}
-                {data.couponCode ? ` (${data.couponCode})` : ""}
-              </dd>
-              <dt className="text-muted-foreground">결제 금액</dt>
-              <dd>{data.totalLabel}</dd>
+          <section className="checkout-bill">
+            <h2>{data.itemTitle}</h2>
+            <dl>
+              <div>
+                <dt>가격</dt>
+                <dd>{data.listPriceLabel}</dd>
+              </div>
+              {data.discount > 0 ? (
+                <div>
+                  <dt>할인</dt>
+                  <dd>−{formatMoney(data.discount)}</dd>
+                </div>
+              ) : null}
+              {data.couponDiscount > 0 ? (
+                <div>
+                  <dt>쿠폰 {data.couponCode}</dt>
+                  <dd>−{data.couponDiscountLabel}</dd>
+                </div>
+              ) : null}
+              <div>
+                <dt>{coaching ? "횟수를 쓰는 기간" : "볼 수 있는 기간"}</dt>
+                <dd>{coaching ? siteInfo.period : siteInfo.access}</dd>
+              </div>
+              <div data-total>
+                <dt>내실 금액</dt>
+                <dd>{data.totalLabel}</dd>
+              </div>
             </dl>
+            <p>{coaching ? sessionRefundText : siteInfo.refund}</p>
           </section>
 
           {data.alreadyEnrolled ? (
             <Alert className="mt-6">
               {data.itemType === "course"
-                ? "이미 수강 중인 강의입니다."
-                : "이미 구매한 상품입니다."}{" "}
-              <Link href={continueHref} className="underline">
+                ? "이미 신청했어요."
+                : "이미 신청했어요."}{" "}
+              <Link href={continueHref} className="fc-more">
                 {continueLabel}
               </Link>
             </Alert>
@@ -209,12 +225,6 @@ export default function Checkout({
                 </section>
               ) : null}
 
-              {sampleCourse ? (
-                <Alert className="mt-6 max-w-md">
-                  견본 플랫폼이라 결제 없이 바로 열려요. 신청과 진도는 이
-                  브라우저에만 남아요.
-                </Alert>
-              ) : null}
               {checkout.error ? (
                 <Alert tone="destructive" className="mt-6">
                   {checkout.error}
@@ -223,20 +233,25 @@ export default function Checkout({
 
               <section className="mt-6 flex flex-col gap-3">
                 {!checkout.mounted ? (
-                  <Button
+                  <Button variant="plain" size="none"
                     type="button"
-                    className="w-fit"
+                    className="fc-button"
                     disabled={checkout.isSaving || !contactReady}
                     onClick={startPayment}
                   >
                     {sampleCourse
-                      ? "견본으로 신청하기"
+                      ? "신청하기"
                       : data.isFree
                       ? data.itemType === "course"
                         ? "무료로 수강 신청"
                         : "무료로 받기"
                       : "결제하기"}
                   </Button>
+                ) : null}
+                {sampleCourse ? (
+                  <p className="text-body-sm text-muted-foreground">
+                    지금은 돈을 받지 않고 바로 열려요. 신청한 내용은 이 브라우저에만 남습니다.
+                  </p>
                 ) : null}
                 {/* 토스 결제위젯 컨테이너. mount() 가 그리기 전엔 비어 있다(항상 렌더). */}
                 <div id="payment-method" />
@@ -258,7 +273,7 @@ export default function Checkout({
       )}
 
       <p className="mt-8 text-body-sm">
-        <Link href={backHref} className="underline">
+        <Link href={backHref} className="fc-more">
           {backLabel}
         </Link>
       </p>

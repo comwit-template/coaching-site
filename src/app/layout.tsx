@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import localFont from "next/font/local";
+// 파란 펜 글씨와 인쇄 글씨. 스토리북(.storybook/preview.tsx)도 같은 두 줄을 읽는다.
+import "@fontsource/im-fell-dw-pica/latin-400.css";
+import "@fontsource/nanum-pen-script/400.css";
 import "./globals.css";
 // Client Component SSR의 `.suspend()` queryFn이 Server Function을 같은 요청 scope로 실행하게 한다.
 import "@/lib/server-action/ssr-bridge";
@@ -18,6 +21,14 @@ const pretendard = localFont({
   variable: "--font-pretendard",
 });
 
+/** 원고지의 활자. 제목과 본문의 명조도 이 서체다. */
+const myeongjo = localFont({
+  src: "./fonts/NanumMyeongjo-400.woff2",
+  display: "swap",
+  weight: "400",
+  variable: "--font-myeongjo",
+});
+
 // Set maximum execution time for server actions and routes (5 minutes)
 export const maxDuration = 300;
 
@@ -28,6 +39,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  themeColor: "#fefefd",
 };
 
 /**
@@ -36,7 +48,7 @@ export const viewport: Viewport = {
  */
 export const metadata: Metadata = {
   ...(config.SITE_URL ? { metadataBase: new URL(config.SITE_URL) } : {}),
-  title: { default: siteInfo.name, template: `%s | ${siteInfo.name}` },
+  title: { default: `${siteInfo.name} ${siteInfo.koreanName}`, template: `%s | ${siteInfo.name}` },
   description: siteInfo.description,
   manifest: "/manifest.webmanifest",
   openGraph: {
@@ -58,7 +70,7 @@ export default function Layout({
   return (
     // 폰트 변수는 <html>에 둔다. :root 의 --font-sans/--display-font 가 이 변수를 읽어야 제목·본문 서체가 적용된다.
     // 서체는 로컬 파일만 쓴다(next/font/google 은 빌드·dev 에서 네트워크를 타서 타임아웃이 난다).
-    <html lang="ko" className={pretendard.variable}>
+    <html lang="ko" className={`${pretendard.variable} ${myeongjo.variable}`}>
       <body className="antialiased">
         <RootLayout>
           {/* 전역 동적 경계 — 서비스 레이아웃·페이지가 요청 시점 데이터를 읽어도 정적 셸이 깨지지 않게 한다. */}

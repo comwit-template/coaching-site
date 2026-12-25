@@ -1,29 +1,38 @@
 "use client";
 
-import { Suspense } from "react";
-import { CourseCardBones } from "@/services/app/_components/course-card";
-import { SiteFooter } from "@/services/app/_components/site-footer";
-import { HomeContent } from "./content";
+import { useCatalog } from "@/services/app/state/catalog";
+import { useContent } from "@/services/app/state/content";
+import { useManuscripts } from "@/services/app/state/manuscripts";
+import { CoachSection } from "./coach-section";
+import { DeskSection } from "./desk-section";
+import { ManuscriptHero } from "./manuscript-hero";
+import { ProgramsSection } from "./programs-section";
+import { SamplesSection } from "./samples-section";
+import { WriteSection } from "./write-section";
 
-// 넘기는 배너를 위에 두고 분야와 강의를 바로 이어 보여 준다. 사진 한 장으로 첫 화면을 채우지 않는다.
-// 배너가 없으면 빈 자리 없이 강의로 시작한다.
+// 읽는 상태: useManuscripts proofs(첫 화면 원고와 견본), useCatalog list(코칭과 짧은 강의)·teachers, useContent banners(첫 배너가 책상 사진).
+const ALL = {
+  filter: { search: "", category: "", level: "", kind: "", sort: "latest" },
+  pageable: { page: 1, limit: 20 },
+} as const;
+
 export default function Home() {
+  const proofs = useManuscripts((state) => state.proofs.suspend()).data;
+  const catalog = useCatalog((state) => ({ list: state.list.suspend(ALL), teachers: state.teachers.suspend() }));
+  const [desk] = useContent((state) => state.banners.suspend()).data;
+  const wide = proofs.find((proof) => proof.place === "hero");
+  const phone = proofs.find((proof) => proof.place === "hero-phone") ?? wide;
+  const samples = proofs.filter((proof) => proof.place === "sample");
+  const courses = catalog.list.data.items;
+  const [coach] = catalog.teachers.data;
   return (
     <main>
-      <Suspense
-        fallback={
-          <ul aria-busy="true" className="course-section course-grid">
-            {Array.from({ length: 8 }, (_, index) => (
-              <li key={index}>
-                <CourseCardBones />
-              </li>
-            ))}
-          </ul>
-        }
-      >
-        <HomeContent />
-      </Suspense>
-      <SiteFooter />
+      {wide && phone ? <ManuscriptHero wide={wide} phone={phone} /> : null}
+      {samples.length ? <SamplesSection samples={samples} /> : null}
+      <WriteSection />
+      {desk ? <DeskSection banner={desk} /> : null}
+      <ProgramsSection courses={courses.filter((course) => course.sessions > 0)} />
+      {coach ? <CoachSection coach={coach} lectures={courses.filter((course) => course.sessions === 0)} /> : null}
     </main>
   );
 }

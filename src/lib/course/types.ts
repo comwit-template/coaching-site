@@ -1,4 +1,6 @@
 import type { ImageAsset } from "@/lib/image";
+import type { Mark } from "@/lib/manuscript/proof";
+export type { Mark } from "@/lib/manuscript/proof";
 
 export type CategoryView = { id: string; name: string; slug: string };
 export type InstructorView = {
@@ -41,6 +43,10 @@ export type CourseSummary = {
   id: string;
   title: string;
   slug: string;
+  /** 코칭 횟수. 0 이면 짧은 강의다. */
+  sessions: number;
+  /** 코칭 한 번에 걸리는 시간(분). 강의는 0. */
+  sessionMinutes: number;
   summary: string;
   thumbnail: ImageAsset | null;
   categoryId: string | null;
@@ -111,7 +117,13 @@ export type LessonProgressView = {
 /** 강의실(플레이어) 한 화면에 필요한 전부 */
 export type PlayerView = {
   enrollmentId: string;
-  course: { id: string; title: string; slug: string };
+  course: {
+    id: string;
+    title: string;
+    slug: string;
+    sessions: number;
+    thumbnail: ImageAsset | null;
+  };
   sections: SectionView[];
   progress: LessonProgressView[];
   progressPercent: number;
@@ -119,6 +131,77 @@ export type PlayerView = {
   lessonCount: number;
   lastLessonId: string | null;
   certificateId: string | null;
+};
+/** 무엇이 걸리는지. 보낼 때 하나를 고른다. */
+export type Concern = "long" | "awkward" | "start";
+/** 코치의 빈 시간. */
+export type SlotView = {
+  /** ISO 시각 */
+  startsAt: string;
+  /** 19:00 */
+  label: string;
+  open: boolean;
+};
+export type SlotDayView = {
+  /** YYYY-MM-DD */
+  date: string;
+  day: number;
+  weekday: string;
+  /** 12월 30일 화요일 */
+  label: string;
+  times: SlotView[];
+};
+/** 이번에 보내면 어디서 한 번을 쓰는지. */
+export type AllowanceView = {
+  source: "first" | "course" | "none";
+  courseId: string | null;
+  courseTitle: string | null;
+  left: number;
+  minutes: number;
+};
+export type ManuscriptView = {
+  id: string;
+  body: string;
+  concern: Concern;
+  concernLabel: string;
+  /** 코치에게 덧붙인 말. */
+  question: string;
+  startsAt: string;
+  /** 12월 30일 화요일 19:00 */
+  startsLabel: string;
+  minutes: number;
+  courseTitle: string | null;
+  status: "sent" | "returned" | "canceled";
+  statusLabel: string;
+  marks: Mark[];
+  /** 돌려주며 적은 말. */
+  letter: string;
+  sentLabel: string;
+  returnedLabel: string | null;
+  /** 이날 지운다. */
+  deleteLabel: string;
+  canCancel: boolean;
+  /** 관리자 화면에서만 채운다. */
+  writer: string;
+};
+export type ProofPlace = "hero" | "hero-phone" | "sample";
+/** 고친 글 견본과 첫 화면의 원고. */
+export type ProofView = {
+  id: string;
+  title: string;
+  /** 보고, 메일, 소개처럼 글의 쓰임. */
+  kind: string;
+  body: string;
+  marks: Mark[];
+  place: ProofPlace;
+  position: number;
+  active: boolean;
+};
+export type CoachHoursView = {
+  /** 요일(0 일요일)마다 시작하는 시각(HH:mm). */
+  weekly: string[][];
+  /** 쉬는 날(YYYY-MM-DD). */
+  daysOff: string[];
 };
 export type CertificateView = {
   id: string;
@@ -209,6 +292,8 @@ export type OrderView = OrderSummary & {
   refundRequest: RefundRequestView | null;
   /** 수강생이 환불을 신청할 수 있는 상태인지 */
   canRequestRefund: boolean;
+  /** 지금 환불하면 돌려받을 금액 */
+  refundLabel: string;
   enrollmentId: string | null;
   purchaseId: string | null;
   history: { id: string; action: string; createdLabel: string }[];
@@ -332,6 +417,8 @@ export type BannerView = {
   id: string;
   title: string;
   image: ImageAsset;
+  /** 휴대폰에서 쓰는 세로 사진. 없으면 image. */
+  mobileImage: ImageAsset | null;
   linkUrl: string;
   /** 사진 위 문구. 비우면 사진만 나온다. */
   headline: string;
