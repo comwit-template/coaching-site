@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { useCheckout, type ItemType } from "@/services/app/state/checkout";
 import { useUser } from "@/services/app/state/user";
 import { sampleCourse } from "@/lib/course-mode";
-import { formatMoney } from "@/lib/course";
-import { sessionRefundText, siteInfo } from "@/lib/site-info";
+import { formatMoney, LESSON_REFUND_SHORT, SESSION_REFUND_SHORT } from "@/lib/course";
+import { siteInfo } from "@/lib/site-info";
 import { useCatalog } from "@/services/app/state/catalog";
 import { siteText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
@@ -16,6 +16,7 @@ import { Alert } from "@/lib/components/ui/alert";
 import { Checkbox } from "@/lib/components/ui/checkbox";
 import { Label } from "@/lib/components/ui/label";
 import { TextField } from "@/lib/components/ui/text-field";
+import { RefundPolicy } from "@/services/app/_components/refund-estimate";
 import { CheckoutBodyBones } from "./skeleton";
 
 export { CheckoutSkeleton } from "./skeleton";
@@ -147,7 +148,7 @@ export default function Checkout({
                 <dd>{data.totalLabel}</dd>
               </div>
             </dl>
-            <p>{coaching ? sessionRefundText : siteInfo.refund}</p>
+            {data.refundPolicy.length ? <p>{coaching ? SESSION_REFUND_SHORT : LESSON_REFUND_SHORT}</p> : null}
           </section>
 
           {data.alreadyEnrolled ? (
@@ -224,6 +225,8 @@ export default function Checkout({
                   </Label>
                 </section>
               ) : null}
+
+              <RefundPolicy lines={data.refundPolicy} />
 
               {checkout.error ? (
                 <Alert tone="destructive" className="mt-6">

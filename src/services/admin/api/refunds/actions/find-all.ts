@@ -15,7 +15,9 @@ async function _findAll(filter: Types.ListFilter, pageable: PageRequest): Promis
     );
     return {
       ...result,
-      items: result.items.map((r) => presentRefundRequest(r.request, r.order, r.amount)),
+      items: result.items.map((r) =>
+        presentRefundRequest(r.request, r.order, r.payment.refundedAmount, r.quote),
+      ),
     };
   });
 }

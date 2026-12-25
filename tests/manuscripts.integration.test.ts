@@ -15,7 +15,7 @@ const context = vi.hoisted(() => ({ db: null as Database | null }));
 const toss = vi.hoisted(() => ({ find: vi.fn(), cancel: vi.fn() }));
 vi.mock("@/server/db", () => ({ getDb: async () => context.db! }));
 vi.mock("@/server/config", () => ({
-  config: { ORDER_EXPIRY_MINUTES: "30", REFUND_WINDOW_DAYS: "7", REFUND_PROGRESS_LIMIT: "30", PAYMENT_MODE: "test", PLATFORM_NAME: "Fair Copy" },
+  config: { ORDER_EXPIRY_MINUTES: "30", REFUND_WINDOW_DAYS: "7", REFUND_FULL_PROGRESS: "0", PAYMENT_MODE: "test", PLATFORM_NAME: "Fair Copy" },
 }));
 vi.mock("@/server/storage", () => ({}));
 // 결제 회사로 나가는 길을 막는다.
@@ -123,7 +123,7 @@ it("refunds only the times that were not used and closes the program", async () 
   await paymentRepository.applyProvider(payment.id, remote as never);
   await manuscriptRepository.send(me, await letter());
   await manuscriptRepository.send(me, await letter());
-  expect(await orderRepository.findById(order.id, me)).toMatchObject({ canRequestRefund: true, refundAmount: 75000 });
+  expect(await orderRepository.findById(order.id, me)).toMatchObject({ canRequestRefund: true, refundQuote: { amount: 75000 } });
 
   toss.find.mockResolvedValue(remote);
   toss.cancel.mockImplementation(async (_key: string, amount: number, reason: string) => ({
@@ -132,11 +132,12 @@ it("refunds only the times that were not used and closes the program", async () 
     balanceAmount: 100000 - amount,
     cancels: [{ cancelReason: reason, cancelAmount: amount, cancelStatus: "DONE", transactionKey: "t" }],
   }));
-  await paymentRepository.requestRefund({ orderId: order.id, requestKey: "refund-key", reason: "그만둘게요" }, "owner");
+  await paymentRepository.requestRefund({ orderId: order.id, requestKey: "refund-key", reason: "그만둘게요", amount: null }, "owner");
   expect(toss.cancel.mock.calls[0][1]).toBe(75000);
   expect(await enrollmentRepository.findActive(courseId, me)).toBeNull();
   // 뒤늦게 온 결제 회사의 알림이 정리한 결제를 되돌리지 않는다.
   await paymentRepository.applyProvider(payment.id, await toss.cancel.mock.results[0].value);
   const [after] = await context.db!.select().from(schema.payments).where(eq(schema.payments.id, payment.id));
-  expect(after).toMatchObject({ status: "cancelled", refundedAmount: 75000 });
+  expect(after).toMatchObject({ status: "done", refundedAmount: 75000 });
+  expect(await orderRepository.findById(order.id, me)).toMatchObject({ status: "refunded", paymentStatus: "partially_refunded" });
 });

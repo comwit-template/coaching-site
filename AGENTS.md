@@ -38,7 +38,7 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Until then, change programs, lectures, the coach, the bundle, the desk photo and notices in
   `src/lib/sample-course/items.ts`, the first-screen text, sample corrections and coach hours
   in `src/lib/sample-course/proofs.ts`, pictures in `public/sample/`, and the name, meeting,
-  period, refund terms and operator details in `src/lib/site-info.ts`.
+  period and operator details in `src/lib/site-info.ts`. Refund terms are calculated; see Refunds.
 - Before the first deployment, register `SITE_URL` with `upsert_envs` (Deploy, step 1).
   Share images need it; without it they point to `localhost`.
 - The admin address shows how to connect instead of a login (`ConnectGuide`), with the
@@ -88,13 +88,37 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - Rules for times and counts live in `src/lib/manuscript/desk.ts` and are shared by the sample
   and the server. `manuscriptRepository.send` counts again inside `atomic`, and a unique index
   keeps one person per time.
-- A coaching program is a course with `sessions > 0` and no lessons. Refunds return only the
-  unused times (`refundable`).
+- A coaching program is a course with `sessions > 0` and no lessons. Refunds return
+  only the unused times; see Refunds.
 - Manuscripts are private: owner and admin only, never in logs, metadata or share pictures.
   `manuscriptRepository.purge` empties them after `KEEP_DAYS`; it runs with
   `/cron/expire-orders`. Never publish a customer's text as a sample without permission.
 - Do not write the customer's text for them, promise acceptance, promotion or publication, or
   invent the coach's career, the number of corrected texts or reviews.
+
+## Refunds
+
+- One rule, one file: `src/lib/course/refund.ts`. A coaching program returns the unused times
+  (`paid ÷ sessions × used` is deducted), a lecture deducts the lessons actually opened, nothing
+  used means everything back, no penalty. Server, every screen, stories and the refund texts all
+  use it; never compute a refund or write refund terms elsewhere.
+- A used time is a manuscript sent after that payment and not cancelled (`countUsed`). The free
+  first paragraph is never counted. Someone who was refunded and buys again starts from zero in
+  both the refund and `findAllowance`; keep the two on the same payment time.
+- An opened lesson is one played for any time or marked "이 레슨 마치기" after the payment.
+- Do not change `sessions` of a program that was already sold: the refund and the remaining times
+  read the current number. Register a new program instead.
+- Never block a request by days or progress, and never add a setting that gives the customer less
+  than this. `REFUND_WINDOW_DAYS` (minimum 7) and `REFUND_FULL_PROGRESS` can only make it more
+  generous. The old `REFUND_PROGRESS_LIMIT` is ignored.
+- The admin may raise the amount with a reason, never lower it. The server recalculates on approval.
+- Any refund ends the remaining times and access to lectures and files. Returned manuscripts and
+  certificates stay.
+- When the owner fills in 환불 기준: a more generous rule goes into the two settings, and
+  `SESSION_REFUND_SHORT` and `LESSON_REFUND_SHORT` in the same file are rewritten to match. If it is
+  stricter than the rule above (a refund deadline, a progress cap, a cancellation fee), do not
+  build it. Say that 평생교육법 시행령 별표 3 returns the times or lessons not used, and that a
+  lawyer or the education office can confirm.
 
 ## Development Flow
 

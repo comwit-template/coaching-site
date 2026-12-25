@@ -3,12 +3,15 @@ import {
   couponDiscount,
   formatMoney,
   formatOrderNumber,
+  refundPolicy,
+  refundPolicyLines,
   type CouponView,
   type ItemType,
   type LeadView,
   type OrderView,
   type QuoteView,
 } from "@/lib/course";
+import { storyRefund } from "../../fixtures";
 import { findItem, mockApi } from "../runtime";
 import { nowLabel, statusLabel } from "../labels";
 import { openEnrollment, openPurchase, type Owner } from "../grants";
@@ -21,7 +24,7 @@ function findItemForSale(db: MockData, itemType: ItemType, itemId: string) {
       db.courses.filter((item) => item.status === "published"),
       itemId,
     );
-    return { id: course.id, title: course.title, price: course.price, salePrice: course.salePrice };
+    return { id: course.id, title: course.title, price: course.price, salePrice: course.salePrice, sessions: course.sessions };
   }
   const product = findItem(
     db.products.filter((item) => item.status === "published"),
@@ -91,6 +94,7 @@ function buildQuote(
     totalLabel: formatMoney(total),
     isFree: total === 0,
     alreadyEnrolled: alreadyOwned(db, input.itemType, item.id),
+    refundPolicy: total ? refundPolicyLines(refundPolicy(), item.sessions ? ["번"] : ["레슨"]) : [],
     coupon,
   };
 }
@@ -165,7 +169,7 @@ export const checkout = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
-      refundLabel: "0원",
+      refundQuote: null,
       enrollmentId: null,
       purchaseId: null,
       history: [
@@ -251,6 +255,7 @@ export const checkout = {
       paymentLabel: statusLabel("paid"),
       payment,
       canRequestRefund: true,
+      refundQuote: storyRefund(order.total, 0, order.itemTitle),
     });
     order.history.push({
       id: crypto.randomUUID(),

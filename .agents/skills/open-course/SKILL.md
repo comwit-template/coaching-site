@@ -64,7 +64,8 @@ Run only the missing steps. Never print environment values.
    `upsert_envs`, see Deploy step 1 in `AGENTS.md`; the local one in `.env`, without
    `SITE_URL`), `PLATFORM_NAME`, and
    different long random values for `APP_AUTH_SECRET` and `ADMIN_AUTH_SECRET` if
-   missing. Keep existing secrets, since changing them signs everyone out. Set the admin
+   missing. Add `REFUND_WINDOW_DAYS` or `REFUND_FULL_PROGRESS` only when the owner wants a more
+   generous refund. Keep existing secrets, since changing them signs everyone out. Set the admin
    path with `pnpm admin:path` and register `NEXT_PUBLIC_ADMIN_BASE_PATH` too.
 9. **Admin account.** The owner chooses the login ID and password. Follow
    `src/services/admin/.ai.md`; never invent or show them.
@@ -79,13 +80,14 @@ certifications; leave out what is unknown and list it at the end.
 
 | What | Where |
 | --- | --- |
-| Name, one-line intro, contact, address, contact hours, how you meet, periods, refund terms, business and school registration numbers | `src/lib/site-info.ts`. The red imprint, footer, app name and tab titles follow it. Leave `registration` empty when the owner need not register, and never write a number they did not give. |
+| Name, one-line intro, contact, address, contact hours, how you meet, periods, business and school registration numbers | `src/lib/site-info.ts`. The red imprint, footer, app name and tab titles follow it. Leave `registration` empty when the owner need not register, and never write a number they did not give. |
 | First screen | `hero` and `hero-phone` in `src/lib/sample-course/proofs.ts`. Write a wordy paragraph of up to 200 (phone 120) characters whose corrected text says what this coaching is. `find` must match the text to the space. |
 | Sample corrections | The `sample` items in the same file, two or more, in the kinds of writing the owner works on. Write them new; never use a customer's text without permission. Give every mark a reason a reader can reuse. |
 | Returned example in 내 원고 | `returnedItem` in the same file |
 | Open hours, days off | `hoursItem` in the same file (0 is Sunday). After connecting, 코치 시간 in the admin |
 | Lead time, free first paragraph, keeping period, waiting limit | The constants at the top of `src/lib/manuscript/desk.ts`. If the first paragraph is not free, ask before changing: the send page, `allowanceOf` and its tests depend on it. |
 | Programs, lectures, coach, bundle, desk photo, notices | `src/lib/sample-course/items.ts`. A program has `sessions` and `sessionMinutes` and no lessons; a lecture has lessons. Empty `bundles` when nothing is sold as a set. |
+| Refund rule | "Refunds" in `AGENTS.md`. Blank means the default: only used times and opened lessons are deducted. If the owner gives a more generous rule, set the two settings in step 8 and rewrite `SESSION_REFUND_SHORT` and `LESSON_REFUND_SHORT` in `src/lib/course/refund.ts`. Do not build a stricter one. |
 | Pictures | `public/sample/`, listed in `docs/photos.md`; the ones that belong to nothing else are in `src/lib/site-photos.ts`. Set the size of any that is not 3:2 in `pictureSizes`. Without pictures, keep the sample ones that still fit and give the owner the list of what to replace. |
 | Margin notes on the first screen | `memos` in `src/services/app/page/home/manuscript-hero.tsx`, two short lines each |
 | How the coach works | `src/services/app/page/coach/index.tsx`, the steps in `src/services/app/page/courses/index.tsx` |
@@ -121,6 +123,8 @@ missing picture, a course with neither sessions nor lessons, a mark on words tha
 - Whatever is still a sample (programs, prices, the coach, manuscripts, operator details) must be
   replaced before selling. Manuscripts and enrolments made on the sample stayed in visitors' browsers
   and are not carried over.
+- Refunds: customers see the amount before asking, and 환불 신청 in the admin approves it. The
+  owner should read the refund rule on the enrolment page before selling and confirm it fits.
 - Paid enrolment opens only after payment is set up. Free courses work at once. When
   asked, continue with "Payment continuation" in `AGENTS.md`.
 

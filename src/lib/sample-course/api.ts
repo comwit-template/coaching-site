@@ -2,6 +2,8 @@ import {
   LESSON_COMPLETE_RATIO,
   formatMoney,
   formatRating,
+  refundPolicy,
+  refundPolicyLines,
   type CourseView,
   type ItemType,
   type OrderView,
@@ -249,6 +251,7 @@ function quote(itemType: ItemType, itemId: string): QuoteView {
       itemType === "course"
         ? Boolean(load().learning[itemId])
         : load().purchases.some((purchase) => purchase.productId === itemId),
+    refundPolicy: item.isFree ? [] : refundPolicyLines(refundPolicy(), "sessions" in item && item.sessions ? ["번"] : ["레슨"]),
   };
 }
 
@@ -303,7 +306,7 @@ export const sampleCheckout: CheckoutAPI = {
       refunds: [],
       refundRequest: null,
       canRequestRefund: false,
-      refundLabel: formatMoney(0),
+      refundQuote: null,
       enrollmentId: course ? `enrollment-${course.id}` : null,
       purchaseId: product ? `purchase-${product.id}` : null,
       history: [],

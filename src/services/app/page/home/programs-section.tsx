@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CourseSummary } from "@/lib/course";
-import { sessionRefundText } from "@/lib/site-info";
+import { SESSION_REFUND_SHORT } from "@/lib/course";
 import { ProgramList } from "@/services/app/_components/program-list";
 
 export function ProgramsSection({ courses }: { courses: CourseSummary[] }) {
@@ -11,7 +11,7 @@ export function ProgramsSection({ courses }: { courses: CourseSummary[] }) {
     <section className="band fc-wrap">
       <div className="band-head">
         <h2 className="fc-title">몇 번 만날까요</h2>
-        <p>{sessionRefundText}</p>
+        <p>{SESSION_REFUND_SHORT}</p>
       </div>
       <ProgramList courses={courses} />
       <p className="band-more">

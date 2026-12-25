@@ -18,6 +18,7 @@ import {
   enrollments,
   orders,
   payments,
+  productCourses,
   products,
   purchases,
   refundRequests,
@@ -28,10 +29,10 @@ import {
   type CheckoutInput,
   type ListFilter,
   type QuoteInput,
+  type RefundUnit,
 } from "@/lib/course";
 import { enroll, findActive } from "./enrollments";
 import * as coupons from "./coupons";
-import { refundable } from "./payments";
 import * as purchaseRepository from "./purchases";
 import { record as recordLead } from "./leads";
 import {
@@ -45,6 +46,7 @@ import {
   updated,
   type Executor,
 } from "./support";
+import { quoteRefund } from "./refund-quote";
 import { uuid } from "./id";
 import type { PageRequest } from "./types";
 
@@ -121,28 +123,19 @@ export async function findById(id: string, customerId?: string) {
         .orderBy(desc(auditLogs.createdAt))
         .limit(100),
     ]);
-  const settings = platformSettings();
   const payment = paymentRows[0] ?? null;
   const enrollment = enrollmentRows[0] ?? null;
-  const withinWindow =
-    payment?.approvedAt !== null &&
-    payment?.approvedAt !== undefined &&
-    Date.now() - payment.approvedAt.getTime() <=
-      settings.refundWindowDays * 24 * 60 * 60_000;
-  const refundAmount = payment ? await refundable(db, order, payment.amount) : 0;
-  const [course] = order.courseId
-    ? await db.select({ sessions: courses.sessions }).from(courses).where(eq(courses.id, order.courseId))
-    : [];
-  const canRequestRefund = Boolean(
-    order.status === "confirmed" &&
-      order.paymentStatus === "paid" &&
-      payment?.status === "done" &&
-      !payment.pendingRefundId &&
-      (course?.sessions
-        ? refundAmount > 0
-        : withinWindow && (enrollment?.progressPercent ?? 0) < settings.refundProgressLimit) &&
-      requestRows[0]?.status !== "pending",
-  );
+  const pending = requestRows[0]?.status === "pending" ? requestRows[0] : null;
+  const refundable =
+    payment?.approvedAt &&
+    payment.status === "done" &&
+    payment.refundedAmount < payment.amount;
+  const quote =
+    refundable && order.status === "confirmed"
+      ? await quoteRefund(db, order, payment, pending?.createdAt)
+      : null;
+  // 지난 날이나 쓴 양으로 신청을 막지 않는다. 얼마를 돌려줄지만 달라진다.
+  const canRequestRefund = Boolean(quote && !payment?.pendingRefundId && !pending);
   return {
     ...order,
     payment,
@@ -151,7 +144,7 @@ export async function findById(id: string, customerId?: string) {
     enrollment,
     purchase: purchaseRows[0] ?? null,
     canRequestRefund,
-    refundAmount,
+    refundQuote: quote,
     history,
   };
 }
@@ -163,6 +156,8 @@ type Sellable = {
   price: number;
   discountPrice: number | null;
   discountEndsAt: Date | null;
+  /** 코칭 과정이면 만나는 횟수. */
+  sessions?: number;
 };
 /** 강의·상품 공통으로 결제 대상을 읽는다. 공개 상태만. */
 export async function findSellable(
@@ -195,6 +190,17 @@ async function alreadyOwned(item: Sellable, userId: string) {
     : Boolean(await purchaseRepository.findActive(item.id, userId));
 }
 
+/** 사는 것에 코칭 과정과 짧은 강의 가운데 무엇이 들었는지. 결제 화면의 환불 글을 고른다. */
+async function findRefundUnits(db: Executor, item: Sellable): Promise<RefundUnit[]> {
+  if (item.itemType === "course") return [item.sessions ? "번" : "레슨"];
+  const rows = await db
+    .select({ sessions: courses.sessions })
+    .from(productCourses)
+    .innerJoin(courses, eq(courses.id, productCourses.courseId))
+    .where(eq(productCourses.productId, item.id));
+  return rows.length ? [...new Set(rows.map((row) => (row.sessions ? "번" as const : "레슨" as const)))] : ["파일"];
+}
+
 /** 결제 전 금액 미리보기. 쿠폰이 안 맞으면 오류 대신 couponError 로 알린다. */
 export async function quote(input: QuoteInput, userId: string) {
   const db = await getDb();
@@ -223,6 +229,8 @@ export async function quote(input: QuoteInput, userId: string) {
     couponDiscount,
     couponError,
     total: sale - couponDiscount,
+    refundPolicy: platformSettings().refund,
+    refundUnits: await findRefundUnits(db, item),
     alreadyOwned: await alreadyOwned(item, userId),
   };
 }

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { SheetLine } from "@/lib/components/sheet-line";
-import { formatMoney } from "@/lib/course";
-import { FIRST_MINUTES, LEAD_HOURS, keepText, sessionRefund, timesLabel } from "@/lib/manuscript/desk";
-import { promiseText, sessionRefundText, siteInfo } from "@/lib/site-info";
+import { formatWon, SESSION_REFUND_SHORT, usedWon } from "@/lib/course";
+import { FIRST_MINUTES, LEAD_HOURS, keepText, timesLabel } from "@/lib/manuscript/desk";
+import { promiseText, siteInfo } from "@/lib/site-info";
 import { siteText } from "@/lib/ui-text";
 import { useCatalog } from "@/services/app/state/catalog";
 import { ProgramList } from "@/services/app/_components/program-list";
@@ -71,7 +71,7 @@ export default function Courses() {
         <section className="split">
           <h2 className="fc-heading">환불 기준</h2>
           <div>
-            <p className="mb-6 text-body text-soft-foreground">{sessionRefundText}</p>
+            <p className="mb-6 text-body text-soft-foreground">{SESSION_REFUND_SHORT}</p>
             <div className="refund">
               <table>
                 <thead>
@@ -90,7 +90,7 @@ export default function Courses() {
                       <th scope="row">{used ? timesLabel(used) : "쓰기 전"}</th>
                       {courses.map((course) => (
                         <td key={course.id}>
-                          {used > course.sessions ? "" : used === course.sessions ? "없음" : formatMoney(sessionRefund(course.salePrice, course.sessions, used))}
+                          {used > course.sessions ? "" : used === course.sessions ? "없음" : formatWon(course.salePrice - usedWon(course.salePrice, course.sessions, used))}
                         </td>
                       ))}
                     </tr>

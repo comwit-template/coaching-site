@@ -4,9 +4,9 @@ import { keepPreviousKey } from "@/lib/state";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
-import { formatMoney } from "@/lib/course";
-import { sessionRefund, timesLabel } from "@/lib/manuscript/desk";
-import { promiseText, sessionRefundText, siteInfo } from "@/lib/site-info";
+import { formatWon, LESSON_REFUND_SHORT, SESSION_REFUND_SHORT, usedWon } from "@/lib/course";
+import { timesLabel } from "@/lib/manuscript/desk";
+import { promiseText, siteInfo } from "@/lib/site-info";
 import { SessionCells } from "@/services/app/_components/session-cells";
 import { Photo } from "@/services/app/_components/photo";
 import { Button } from "@/lib/components/ui/button";
@@ -135,8 +135,8 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
                   <div>
                     <dt>환불</dt>
                     <dd>
-                      {sessionRefundText} 한 번 쓰고 그만두면{" "}
-                      {formatMoney(sessionRefund(course.salePrice, course.sessions, 1))}을 돌려드려요.
+                      {SESSION_REFUND_SHORT} 한 번 쓰고 그만두면{" "}
+                      {formatWon(course.salePrice - usedWon(course.salePrice, course.sessions, 1))}을 돌려드려요.
                     </dd>
                   </div>
                   <div>
@@ -152,10 +152,12 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
                       <dd>{siteInfo.access}</dd>
                     </div>
                   ) : null}
-                  <div>
-                    <dt>환불</dt>
-                    <dd>{siteInfo.refund}</dd>
-                  </div>
+                  {course.isFree ? null : (
+                    <div>
+                      <dt>환불</dt>
+                      <dd>{LESSON_REFUND_SHORT}</dd>
+                    </div>
+                  )}
                 </>
               )}
             </dl>

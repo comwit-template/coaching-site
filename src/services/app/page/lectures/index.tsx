@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SheetLine } from "@/lib/components/sheet-line";
+import { LESSON_REFUND_SHORT } from "@/lib/course";
 import { siteInfo } from "@/lib/site-info";
 import { siteText } from "@/lib/ui-text";
 import { useCatalog } from "@/services/app/state/catalog";
@@ -40,7 +41,7 @@ export default function Lectures() {
           </Link>
         </section>
       ))}
-      <p className="page-note">{[siteInfo.access && `볼 수 있는 기간은 ${siteInfo.access}입니다.`, siteInfo.refund].filter(Boolean).join(" ")}</p>
+      <p className="page-note">{[siteInfo.access && `볼 수 있는 기간은 ${siteInfo.access}입니다.`, LESSON_REFUND_SHORT].filter(Boolean).join(" ")}</p>
     </main>
   );
 }

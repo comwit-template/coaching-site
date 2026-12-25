@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allowanceOf, isOpen, openDays, seoulDate, sessionRefund, slotLabel } from "@/lib/manuscript/desk";
+import { usedWon } from "@/lib/course";
+import { allowanceOf, isOpen, openDays, seoulDate, slotLabel } from "@/lib/manuscript/desk";
 import { drawMark, glyphAt } from "@/lib/manuscript/pen";
 import { checkMarks, draftMarks, readProof, rowsOf, shiftMarks, toCells, type MarkDraft } from "@/lib/manuscript/proof";
 import { cellAt, fitSheet, offsetOf } from "@/lib/manuscript/writing";
@@ -130,8 +131,8 @@ describe("the coach's desk", () => {
     expect(allowanceOf([], [null]).source).toBe("none");
   });
   it("returns the price of the times not used", () => {
-    expect([0, 1, 4, 5].map((used) => sessionRefund(220000, 4, used))).toEqual([220000, 165000, 0, 0]);
-    expect(sessionRefund(100000, 3, 1)).toBe(66667);
-    expect(sessionRefund(19000, 0, 0)).toBe(19000);
+    expect([0, 1, 4, 5].map((used) => 220000 - usedWon(220000, 4, used))).toEqual([220000, 165000, 0, 0]);
+    expect(100000 - usedWon(100000, 3, 1)).toBe(66667);
+    expect(19000 - usedWon(19000, 0, 0)).toBe(19000);
   });
 });

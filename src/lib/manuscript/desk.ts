@@ -80,10 +80,6 @@ export function allowanceOf(
   return { source: "none", courseId: null, courseTitle: null, left: 0, minutes: 0 };
 }
 
-/** 남은 횟수만큼 돌려준다. 1원 단위는 받은 쪽이 손해 보지 않게 올린다. */
-export const sessionRefund = (paid: number, sessions: number, used: number) =>
-  sessions <= 0 ? paid : Math.ceil((paid * Math.max(0, sessions - used)) / sessions);
-
 const counts = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
 /** 4 → 네 번 */
 export const timesLabel = (count: number) => (counts[count] ? `${counts[count]} 번` : `${count}번`);

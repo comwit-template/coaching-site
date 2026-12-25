@@ -4,7 +4,7 @@ import type { CoachHoursInput, CoachHoursView, ListFilter, ManuscriptInput, Retu
 import { KEEP_DAYS, WAITING_LIMIT, allowanceOf, isOpen, openDays } from "@/lib/manuscript/desk";
 import { checkMarks, toCells } from "@/lib/manuscript/proof";
 import { getDb, type Database } from "@/server/db";
-import { appAuthUser, coachHours, courses, enrollments, manuscripts } from "@/server/db/schema";
+import { appAuthUser, coachHours, courses, enrollments, manuscripts, payments } from "@/server/db/schema";
 import { atomic } from "./atomic";
 import { uuid } from "./id";
 import { audit, ensure, offset, paginate, stamp, updated } from "./support";
@@ -70,24 +70,31 @@ export async function findAllowance(userId: string, tx?: Database) {
   const db = tx ?? (await getDb());
   const [enrolled, used] = await Promise.all([
     db
-      .select({ courseId: courses.id, title: courses.title, sessions: courses.sessions, minutes: courses.sessionMinutes })
+      .select({ courseId: courses.id, title: courses.title, sessions: courses.sessions, minutes: courses.sessionMinutes, paidAt: payments.approvedAt })
       .from(enrollments)
       .innerJoin(courses, eq(courses.id, enrollments.courseId))
+      .leftJoin(payments, and(eq(payments.orderId, enrollments.orderId), eq(enrollments.source, "order")))
       .where(and(eq(enrollments.userId, userId), eq(enrollments.status, "active"), isNull(enrollments.deletedAt), gte(courses.sessions, 1)))
       .orderBy(asc(enrollments.createdAt)),
     db
-      .select({ courseId: manuscripts.courseId })
+      .select({ courseId: manuscripts.courseId, createdAt: manuscripts.createdAt })
       .from(manuscripts)
       .where(and(eq(manuscripts.userId, userId), ne(manuscripts.status, "canceled"))),
   ]);
-  return allowanceOf(enrolled, used.map((row) => row.courseId));
+  // 환불받고 다시 산 과정은 새로 결제한 뒤의 원고만 쓴 것으로 센다. 환불 계산과 같은 기준이다.
+  const paidAt = new Map(enrolled.map((course) => [course.courseId, course.paidAt]));
+  const counted = used.filter(({ courseId, createdAt }) => {
+    const since = courseId ? paidAt.get(courseId) : null;
+    return !since || createdAt >= since;
+  });
+  return allowanceOf(enrolled, counted.map((row) => row.courseId));
 }
-/** 과정 하나에서 몇 번을 썼는지. 환불할 때 센다. */
-export async function countUsed(db: Database, userId: string, courseId: string) {
+/** 과정 하나에서 `since` 부터 `until` 앞까지 몇 번을 썼는지. 환불할 때 센다. */
+export async function countUsed(db: Database, userId: string, courseId: string, since: Date, until: Date | null) {
   const [row] = await db
     .select({ value: count() })
     .from(manuscripts)
-    .where(and(eq(manuscripts.userId, userId), eq(manuscripts.courseId, courseId), ne(manuscripts.status, "canceled")));
+    .where(and(eq(manuscripts.userId, userId), eq(manuscripts.courseId, courseId), ne(manuscripts.status, "canceled"), gte(manuscripts.createdAt, since), until ? lt(manuscripts.createdAt, until) : undefined));
   return row.value;
 }
 /** 횟수와 시간은 잠금(atomic) 안에서 다시 세므로 동시에 보내도 하나만 남는다. */

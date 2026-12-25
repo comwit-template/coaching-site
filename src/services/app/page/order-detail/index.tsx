@@ -7,6 +7,10 @@ import { siteText, courseText } from "@/lib/ui-text";
 import { Button } from "@/lib/components/ui/button";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
+import {
+  RefundEstimate,
+  RefundPolicy,
+} from "@/services/app/_components/refund-estimate";
 
 export { OrderDetailSkeleton } from "./skeleton";
 
@@ -18,6 +22,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
   const orders = useOrders((state) => ({
     detail: state.detail.suspend(orderId),
     isSaving: state.isSaving,
+    error: state.error,
     actions: state.actions,
   }));
   const detail = orders.detail;
@@ -113,13 +118,27 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
         <section className="mt-8">
           <h2 className="text-title-lg">{courseText.refunds}</h2>
           <p className="mt-2 text-body">
-            {order.refundRequest.statusLabel} · {order.refundRequest.amountLabel}{" "}
+            {order.refundRequest.statusLabel}
+            {order.refundRequest.status === "approved"
+              ? ` · ${order.refundRequest.refundedLabel} 환불`
+              : ""}{" "}
             · {order.refundRequest.createdLabel}
           </p>
           <p className="text-body-sm text-soft-foreground">
             {order.refundRequest.reason}
           </p>
-          {order.refundRequest.note ? (
+          {order.refundRequest.quote ? (
+            <div className="mt-4 max-w-xl">
+              <RefundEstimate quote={order.refundRequest.quote} />
+              <p className="mt-3 text-body-sm break-keep text-soft-foreground">
+                코치가 확인하면 바로 환불해요.{" "}
+                {order.refundRequest.quote.coaching
+                  ? "그 전에 원고를 더 보내면 금액이 줄고, 만나기 전 원고를 취소하면 늘어요."
+                  : "그 전에 레슨을 더 들으면 금액이 줄어요."}
+              </p>
+            </div>
+          ) : null}
+          {order.refundRequest.note && order.refundRequest.status !== "pending" ? (
             <p className="text-body-sm text-muted-foreground">
               답변: {order.refundRequest.note}
             </p>
@@ -128,12 +147,12 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       ) : null}
 
       <section className="mt-8 flex flex-col gap-3">
-        {order.enrollmentId && order.courseId ? (
+        {order.status === "confirmed" && order.enrollmentId && order.courseId ? (
           <Button asChild variant="outline" className="w-fit">
             <Link href={`/learn/${order.courseId}`}>이어서 하기</Link>
           </Button>
         ) : null}
-        {order.purchaseId ? (
+        {order.status === "confirmed" && order.purchaseId ? (
           <Button asChild variant="outline" className="w-fit">
             <Link href="/account/products">{siteText.pages["my-products"]}</Link>
           </Button>
@@ -155,12 +174,25 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             </Button>
           </div>
         ) : null}
-        {order.canRequestRefund ? (
-          <div className="flex max-w-lg flex-col gap-2">
-            <p className="text-body">지금 환불하면 {order.refundLabel}을 돌려받아요.</p>
+      </section>
+
+      {order.canRequestRefund && order.refundQuote ? (
+        <section className="mt-10 max-w-xl">
+          <h2 className="text-title-lg">{courseText.refunds}</h2>
+          <div className="mt-3">
+            <RefundEstimate quote={order.refundQuote} />
+          </div>
+          <p className="mt-3 text-body-sm break-keep text-soft-foreground">
+            {order.refundQuote.coaching
+              ? "만나기 전 원고를 취소하면 그만큼 더 돌려받아요. 환불이 끝나면 남은 횟수는 쓸 수 없어요."
+              : `신청한 뒤에 레슨을 더 들으면 금액이 줄어요. 환불이 끝나면 이 ${order.itemType === "course" ? "강의는" : "상품은"} 더 볼 수 없어요.`}
+          </p>
+          <RefundPolicy lines={order.refundQuote.policy} />
+          <div className="mt-4 flex flex-col gap-3">
             <TextField label="환불 사유" required>
               <Textarea
                 value={reason}
+                maxLength={500}
                 onChange={(event) => setReason(event.target.value)}
                 placeholder="환불을 신청하는 이유를 적어주세요."
               />
@@ -176,9 +208,14 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             >
               {courseText.refunds}
             </Button>
+            {orders.error ? (
+              <p role="alert" className="text-body-sm text-destructive">
+                {orders.error}
+              </p>
+            ) : null}
           </div>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
 
       {order.history.length > 0 ? (
         <section className="mt-8">

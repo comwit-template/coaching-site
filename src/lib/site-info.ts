@@ -23,9 +23,5 @@ export const siteInfo = {
   access: "신청한 날부터 1년",
   /** 코칭 과정의 횟수를 쓸 수 있는 기간. */
   period: "신청한 날부터 6개월",
-  /** 짧은 강의의 환불 기준. */
-  refund: "신청하고 7일 안에, 레슨을 3분의 1보다 적게 봤으면 전액 돌려드립니다.",
 } as const;
-/** 코칭 과정의 환불 기준. 쓴 횟수만큼 빼고 돌려준다(`sessionRefund`). */
-export const sessionRefundText = "언제든 그만둘 수 있고, 쓴 횟수만큼만 빼고 돌려드립니다.";
 export const promiseText = "대신 써 드리지는 않습니다. 합격이나 승진, 출간을 약속하지도 않아요.";
