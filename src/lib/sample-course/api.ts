@@ -268,7 +268,7 @@ export const sampleCheckout: CheckoutAPI = {
       itemType,
       itemId,
     );
-    if (alreadyEnrolled) throw new Error("이미 신청했어요.");
+    if (alreadyEnrolled) throw new Error("이 브라우저에서 이미 체험 중입니다.");
     const now = Date.now();
     const id = `sample-${now}`;
     const course = itemType === "course" ? findCourse(itemId) : null;
@@ -288,7 +288,7 @@ export const sampleCheckout: CheckoutAPI = {
       courseId: course?.id ?? null,
       productId: product?.id ?? null,
       status: "confirmed",
-      statusLabel: "신청 완료",
+      statusLabel: "신청 체험",
       paymentStatus: "sample",
       paymentLabel: "결제 없음",
       listPrice,

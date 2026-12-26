@@ -42,7 +42,7 @@ export function TimePicker({ days, value, onChange }: { days: SlotDayView[]; val
             type="button"
             disabled={!time.open}
             aria-pressed={time.startsAt === value}
-            aria-label={time.open ? time.label : `${time.label}, 찬 시간`}
+            aria-label={time.open ? time.label : `${time.label}, 선택할 수 없는 시간`}
             onClick={() => onChange(time.startsAt)}
           >
             {time.label}

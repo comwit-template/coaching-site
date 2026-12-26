@@ -14,7 +14,7 @@ export default function Samples() {
     <main className="fc-wrap fc-page">
       <SheetLine text={siteText.pages.samples} />
       <p className="page-lead">
-        모두 견본으로 새로 쓴 글입니다. 보내 주신 원고는 따로 허락을 받기 전에는 여기에 싣지 않아요.
+        파란 교정 부호를 누르면 수정 이유를 볼 수 있습니다. 보내 주신 원고는 동의 없이 공개하지 않습니다.
       </p>
       {proofs
         .filter((proof) => proof.place === "sample")

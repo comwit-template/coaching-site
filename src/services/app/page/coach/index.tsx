@@ -29,16 +29,16 @@ export default function Coach() {
         <Photo image={sitePhotos.coachReading} />
         <dl>
           <div>
-            <dt>먼저 읽습니다</dt>
-            <dd>만나기 전에 원고를 세 번 읽어요. 한 번은 그냥, 한 번은 소리 내어, 한 번은 펜을 들고 읽습니다.</dd>
+            <dt>코칭 전</dt>
+            <dd>원고를 읽고 요청이나 결론이 어디에 있는지, 어떤 표현이 겹치는지 살핍니다.</dd>
           </div>
           <div>
-            <dt>만나서 묻습니다</dt>
-            <dd>무슨 말을 하고 싶었는지 먼저 듣고 나서 펜을 댑니다. {siteInfo.meeting}</dd>
+            <dt>화상 코칭</dt>
+            <dd>{siteInfo.meeting} 원고를 함께 보며 독자에게 먼저 전할 내용을 정합니다.</dd>
           </div>
           <div>
-            <dt>이유를 적습니다</dt>
-            <dd>지운 곳, 옮긴 곳마다 이유를 붙여 내 원고로 돌려드려요. 마음에 들지 않으면 원래 문장을 그대로 두셔도 됩니다.</dd>
+            <dt>코칭 후</dt>
+            <dd>‘내 원고’에서 교정 부호를 누르면 문장을 지우거나 옮긴 이유를 볼 수 있습니다.</dd>
           </div>
         </dl>
         <Photo image={sitePhotos.coachTalk} />

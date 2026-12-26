@@ -10,7 +10,7 @@ export function ProgramsSection({ courses }: { courses: CourseSummary[] }) {
   return (
     <section className="band fc-wrap">
       <div className="band-head">
-        <h2 className="fc-title">몇 번 만날까요</h2>
+        <h2 className="fc-title">코칭 과정과 가격</h2>
         <p>{SESSION_REFUND_SHORT}</p>
       </div>
       <ProgramList courses={courses} />

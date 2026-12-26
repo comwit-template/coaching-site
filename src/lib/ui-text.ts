@@ -206,7 +206,7 @@ export const siteText = {
   pages: {
     home: "홈",
     send: "한 문단 보내기",
-    samples: "고친 글 견본",
+    samples: "교정 사례",
     manuscripts: "내 원고",
     manuscript: "내 원고",
     coach: "코치",

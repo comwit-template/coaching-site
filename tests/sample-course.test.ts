@@ -205,13 +205,14 @@ describe.each([false, true])("sending one paragraph when storage is blocked: %s"
   it("keeps the first paragraph, takes its time and gives both back when canceled", async () => {
     const id = await send();
     const sent = (await sampleManuscripts.find(id))!;
-    expect(sent).toMatchObject({ status: "sent", canCancel: true, courseTitle: null });
+    expect(sent).toMatchObject({ status: "sent", statusLabel: "예약 체험", canCancel: true, courseTitle: null });
     expect((await sampleManuscripts.findAll())[0].id).toBe(id);
     const taken = (await sampleManuscripts.slots()).flatMap((day) => day.times).find((time) => time.startsAt === sent.startsAt);
     expect(taken?.open).toBe(false);
     expect((await sampleManuscripts.allowance()).source).toBe("none");
     await expect(send()).rejects.toThrow("남은 횟수");
     await sampleManuscripts.cancel(id);
+    expect((await sampleManuscripts.find(id))?.statusLabel).toBe("예약 체험 취소");
     expect((await sampleManuscripts.allowance()).source).toBe("first");
     await expect(send({ startsAt: sent.startsAt })).resolves.toBeTruthy();
   });
@@ -223,7 +224,7 @@ describe.each([false, true])("sending one paragraph when storage is blocked: %s"
     await expect(send({ startsAt: (await sampleManuscripts.find(first))!.startsAt })).rejects.toThrow("찬 시간");
     await send();
     expect(await sampleManuscripts.allowance()).toMatchObject({ left: coaching.sessions - 1 });
-    await expect(send()).rejects.toThrow("돌려받은 다음");
+    await expect(send()).rejects.toThrow("두 건까지");
   });
   it("shows one returned manuscript that can be erased", async () => {
     const [returned] = (await sampleManuscripts.findAll()).filter((item) => item.status === "returned");
@@ -233,7 +234,8 @@ describe.each([false, true])("sending one paragraph when storage is blocked: %s"
   });
   it("refuses text over 200 cells, too little text and missing consent", async () => {
     await expect(send({ body: "가".repeat(201) })).rejects.toThrow("200자");
-    await expect(send({ body: "짧다" })).rejects.toThrow("열 글자");
+    await expect(send({ body: "가나다 라마바 사아자" })).rejects.toThrow("공백을 제외하고 10자 이상");
+    await expect(send({ body: "가나다 라마바 사아자차" })).resolves.toBeTruthy();
     await expect(send({ agreed: false as unknown as true })).rejects.toThrow("동의");
   });
 });

@@ -1,5 +1,7 @@
 "use client";
 
+import { sampleCourse } from "@/lib/course-mode";
+import { practiceNotice } from "@/lib/manuscript/desk";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { keepPreviousKey } from "@/lib/state";
@@ -9,20 +11,22 @@ import { siteText } from "@/lib/ui-text";
 import { useManuscripts } from "@/services/app/state/manuscripts";
 import { ProofReader } from "@/services/app/_components/proof-reader";
 
-// 읽는 상태: useManuscripts detail(.suspend(id))·isSaving. 액션: cancel(만나기 전), erase(돌아온 뒤).
+// 읽는 상태: useManuscripts detail(id)·isSaving. 액션: cancel(만나기 전), erase(돌아온 뒤).
 export default function Manuscript() {
   const { id } = useParams<{ id?: string }>();
   const desk = useManuscripts((state) => ({
-    detail: state.detail.suspend(id ?? keepPreviousKey),
+    detail: sampleCourse && id ? state.detail.load(id) : state.detail.suspend(id ?? keepPreviousKey),
     isSaving: state.isSaving,
     actions: state.actions,
   }));
+  if (desk.detail.isError) throw new Error(desk.detail.error ?? "원고를 불러올 수 없습니다.");
+  if (desk.detail.isLoading) return <ManuscriptSkeleton />;
   const item = desk.detail.data;
   if (!item)
     return (
       <main className="fc-wrap fc-page">
-        <h1 className="fc-title">원고를 찾을 수 없어요</h1>
-        <p className="page-lead">지웠거나 보관 기한이 지난 원고입니다.</p>
+        <h1 className="fc-title">원고를 찾을 수 없습니다</h1>
+        <p className="page-lead">원고를 삭제했거나 보관 기간이 지났을 수 있습니다.</p>
         <Link href="/manuscripts" className="fc-more">
           내 원고로 가기
         </Link>
@@ -37,18 +41,22 @@ export default function Manuscript() {
         </Link>
       </p>
       <h1 className="fc-title">
-        {returned ? "고친 원고가 돌아왔어요" : item.status === "canceled" ? "취소한 원고예요" : `${item.startsLabel}에 만나요`}
+        {item.statusLabel}
       </h1>
-      {returned ? null : item.status === "sent" ? (
+      {!returned && (
         <p className="page-lead">
-          코치가 먼저 읽고 있어요. {item.minutes}분 동안 함께 고친 다음, 고친 자국과 이유를 여기로 돌려드립니다.
+          {item.startsLabel} · {item.minutes}분 · {item.courseTitle ?? "첫 문단 무료"}
         </p>
+      )}
+      {sampleCourse && !returned ? <p className="send-info">{practiceNotice}</p> : null}
+      {!sampleCourse && item.status === "sent" ? (
+        <p className="send-info">코칭 후 이곳에서 고친 원고와 수정 이유를 확인할 수 있습니다.</p>
       ) : null}
       <ProofReader body={item.body} marks={item.marks}>
         {item.letter ? <blockquote className="letter">{item.letter}</blockquote> : null}
         <dl className="manuscript-facts">
           <div>
-            <dt>걸린 것</dt>
+            <dt>고민</dt>
             <dd>{item.concernLabel}</dd>
           </div>
           {item.question ? (
@@ -57,14 +65,18 @@ export default function Manuscript() {
               <dd>{item.question}</dd>
             </div>
           ) : null}
-          <div>
-            <dt>{returned ? "만난 날" : "보낸 날"}</dt>
-            <dd>{returned ? item.startsLabel : item.sentLabel}</dd>
-          </div>
-          <div>
-            <dt>지우는 날</dt>
-            <dd>{item.deleteLabel}</dd>
-          </div>
+          {!sampleCourse && (
+            <>
+              <div>
+                <dt>{returned ? "코칭 일시" : "제출일"}</dt>
+                <dd>{returned ? item.startsLabel : item.sentLabel}</dd>
+              </div>
+              <div>
+                <dt>삭제 예정일</dt>
+                <dd>{item.deleteLabel}</dd>
+              </div>
+            </>
+          )}
         </dl>
       </ProofReader>
       <p className="manuscript-actions">
@@ -75,11 +87,11 @@ export default function Manuscript() {
         ) : null}
         {item.canCancel ? (
           <Button variant="plain" size="none" type="button" className="fc-more" disabled={desk.isSaving} onClick={() => void desk.actions.cancel(item.id)}>
-            보낸 원고 취소하기
+            예약 취소하기
           </Button>
         ) : (
           <Button variant="plain" size="none" type="button" className="fc-more" disabled={desk.isSaving} onClick={() => void desk.actions.erase(item.id)}>
-            지금 지우기
+            원고 삭제하기
           </Button>
         )}
       </p>

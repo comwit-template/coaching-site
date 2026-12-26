@@ -38,8 +38,7 @@ export default function Account() {
           </div>
           {sampleCourse ? (
             <p className="text-body-sm text-soft-foreground">
-              지금은 로그인하지 않아도 볼 수 있어요. 신청한 과정과 보낸 원고는
-              이 브라우저에 남습니다.
+              체험 내역과 원고는 이 브라우저에만 저장합니다. 실제 신청, 예약, 결제는 진행하지 않습니다.
             </p>
           ) : (
             <Button

@@ -140,11 +140,11 @@ export default function Checkout({
                 </div>
               ) : null}
               <div>
-                <dt>{coaching ? "횟수를 쓰는 기간" : "볼 수 있는 기간"}</dt>
+                <dt>{coaching ? "코칭 이용 기간" : "수강 기간"}</dt>
                 <dd>{coaching ? siteInfo.period : siteInfo.access}</dd>
               </div>
               <div data-total>
-                <dt>내실 금액</dt>
+                <dt>{sampleCourse ? "판매가" : "결제 금액"}</dt>
                 <dd>{data.totalLabel}</dd>
               </div>
             </dl>
@@ -153,9 +153,7 @@ export default function Checkout({
 
           {data.alreadyEnrolled ? (
             <Alert className="mt-6">
-              {data.itemType === "course"
-                ? "이미 신청했어요."
-                : "이미 신청했어요."}{" "}
+              {sampleCourse ? "이 브라우저에서 이미 체험 중입니다." : "이미 신청했습니다."}{" "}
               <Link href={continueHref} className="fc-more">
                 {continueLabel}
               </Link>
@@ -243,7 +241,7 @@ export default function Checkout({
                     onClick={startPayment}
                   >
                     {sampleCourse
-                      ? "신청하기"
+                      ? "신청 체험하기"
                       : data.isFree
                       ? data.itemType === "course"
                         ? "무료로 수강 신청"
@@ -253,7 +251,7 @@ export default function Checkout({
                 ) : null}
                 {sampleCourse ? (
                   <p className="text-body-sm text-muted-foreground">
-                    지금은 돈을 받지 않고 바로 열려요. 신청한 내용은 이 브라우저에만 남습니다.
+                    실제 수강 신청이나 결제 없이 이 브라우저에서만 체험합니다.
                   </p>
                 ) : null}
                 {/* 토스 결제위젯 컨테이너. mount() 가 그리기 전엔 비어 있다(항상 렌더). */}

@@ -1,3 +1,4 @@
+import { sampleCourse } from "@/lib/course-mode";
 import { action } from "@comwit/state";
 import type { ManuscriptInput } from "@/lib/course";
 import { mutate } from "@/lib/course-state";
@@ -27,8 +28,8 @@ export const manageActions = action<DomainActions>(({ state }) => {
     }
     async cancel(id: string) {
       const agreed = await popup.confirm({
-        title: "보낸 원고를 취소할까요?",
-        description: "잡은 시간은 비우고 횟수는 그대로 돌아옵니다.",
+        title: sampleCourse ? "예약 체험을 취소할까요?" : "코칭 예약을 취소할까요?",
+        description: "취소한 예약은 코칭 횟수에 포함하지 않습니다. 원고는 내 원고에 남습니다.",
       });
       if (!agreed) return;
       await mutate(
@@ -37,7 +38,7 @@ export const manageActions = action<DomainActions>(({ state }) => {
           await api.cancel(id);
           await this.refresh();
         },
-        "취소했어요.",
+        sampleCourse ? "예약 체험을 취소했습니다." : "예약을 취소했습니다.",
       );
     }
     async erase(id: string) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sampleCourse } from "@/lib/course-mode";
 import Link from "next/link";
 import { useOrders } from "@/services/app/state/orders";
 import { siteText, courseText } from "@/lib/ui-text";
@@ -61,7 +62,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
       <h1 className="fc-page-title">{order.itemTitle}</h1>
       <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-body">
         <dt className="text-muted-foreground">상태</dt>
-        <dd>{order.statusLabel} · {order.paymentLabel}</dd>
+        <dd>{sampleCourse ? "신청 체험" : order.statusLabel} · {order.paymentLabel}</dd>
         <dt className="text-muted-foreground">주문일</dt>
         <dd>{order.createdLabel}</dd>
         <dt className="text-muted-foreground">정가</dt>
@@ -73,7 +74,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           {order.couponDiscountLabel}
           {order.couponCode ? ` (${order.couponCode})` : ""}
         </dd>
-        <dt className="text-muted-foreground">결제 금액</dt>
+        <dt className="text-muted-foreground">{sampleCourse ? "판매가" : "결제 금액"}</dt>
         <dd>{order.totalLabel}</dd>
       </dl>
 
@@ -131,7 +132,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <div className="mt-4 max-w-xl">
               <RefundEstimate quote={order.refundRequest.quote} />
               <p className="mt-3 text-body-sm break-keep text-soft-foreground">
-                코치가 확인하면 바로 환불해요.{" "}
+                코치가 환불 요청을 확인합니다.{" "}
                 {order.refundRequest.quote.coaching
                   ? "그 전에 원고를 더 보내면 금액이 줄고, 만나기 전 원고를 취소하면 늘어요."
                   : "그 전에 레슨을 더 들으면 금액이 줄어요."}
@@ -184,7 +185,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           </div>
           <p className="mt-3 text-body-sm break-keep text-soft-foreground">
             {order.refundQuote.coaching
-              ? "만나기 전 원고를 취소하면 그만큼 더 돌려받아요. 환불이 끝나면 남은 횟수는 쓸 수 없어요."
+              ? "코칭 시작 전 예약을 취소하면 해당 횟수는 차감하지 않습니다. 환불 후에는 남은 횟수를 사용할 수 없습니다."
               : `신청한 뒤에 레슨을 더 들으면 금액이 줄어요. 환불이 끝나면 이 ${order.itemType === "course" ? "강의는" : "상품은"} 더 볼 수 없어요.`}
           </p>
           <RefundPolicy lines={order.refundQuote.policy} />

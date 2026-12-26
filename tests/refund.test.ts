@@ -159,7 +159,7 @@ it("코칭 과정은 남은 횟수만큼 돌려주고, 레슨 대신 횟수로 �
   expect(refundSummary(at(4))).toContain("횟수를 모두 써서");
   const view = refundView(at(1));
   expect(view.coaching).toBe(true);
-  expect(view.policy.join()).toContain("첫 한 문단");
+  expect(view.policy.join()).toContain("첫 문단 무료 코칭과 시작 전에 취소한 예약");
   expect(view.policy.join()).not.toMatch(/레슨|파일|수료증/);
   // 과정 소개의 표와 주문 화면의 금액이 같은 식에서 나온다.
   expect(220_000 - usedWon(220_000, 4, 1)).toBe(at(1).amount);

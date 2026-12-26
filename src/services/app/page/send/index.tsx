@@ -12,7 +12,7 @@ import { TextField } from "@/lib/components/ui/text-field";
 import { Textarea } from "@/lib/components/ui/textarea";
 import type { Concern } from "@/lib/course";
 import { sampleCourse } from "@/lib/course-mode";
-import { concerns, keepText } from "@/lib/manuscript/desk";
+import { concerns, keepText, practiceNotice, LEAD_HOURS } from "@/lib/manuscript/desk";
 import { isBlank, toCells } from "@/lib/manuscript/proof";
 import { siteText } from "@/lib/ui-text";
 import { useManuscripts } from "@/services/app/state/manuscripts";
@@ -46,11 +46,11 @@ export default function Send() {
   const empty = desk.allowance.isSuccess && allowance.source === "none";
   // 무엇이 빠졌는지 하나씩만 알려 준다.
   const missing = !enough
-    ? "열 글자 넘게 적어 주세요."
+    ? "공백을 제외하고 10자 이상 입력해 주세요."
     : !concern
-      ? "무엇이 걸리는지 골라 주세요."
+      ? "글을 쓰면서 겪은 고민을 선택해 주세요."
       : !chosen
-        ? "만날 시간을 골라 주세요."
+        ? "코칭 시간을 선택해 주세요."
         : !agreed
           ? "원고 보관에 동의해 주세요."
           : null;
@@ -66,12 +66,20 @@ export default function Send() {
   return (
     <main className="fc-wrap fc-page send">
       <SheetLine text={siteText.pages.send} />
+      <p className="send-info">
+        {empty
+          ? "남은 코칭 횟수가 없습니다."
+          : allowance.source === "course"
+            ? `${allowance.courseTitle} · ${allowance.left}회 남음 · 회당 ${allowance.minutes}분`
+            : desk.allowance.isSuccess ? `첫 문단 무료 · ${allowance.minutes}분` : null}
+        {sampleCourse ? <span>{practiceNotice}</span> : null}
+      </p>
       <div className="send-grid">
         <WritingPad value={body} onChange={setBody} placeholder="보내려다 지운 문장부터 적어도 됩니다." describedBy="send-count" className="send-pad" />
         <div className="send-steps">
           <section>
             <h2 className="fc-heading" id="concern">
-              무엇이 걸리나요
+              어떤 점이 고민인가요?
             </h2>
             <div className="concerns" role="group" aria-labelledby="concern">
               {concerns.map((item) => (
@@ -88,7 +96,8 @@ export default function Send() {
             </div>
           </section>
           <section>
-            <h2 className="fc-heading">언제 만날까요</h2>
+            <h2 className="fc-heading">코칭 시간</h2>
+            <p className="send-info">한국 시간 기준 · 시작 {LEAD_HOURS}시간 전까지 예약 가능</p>
             {desk.slots.isError ? (
               <p role="alert">
                 {desk.slots.error}{" "}
@@ -104,26 +113,26 @@ export default function Send() {
           </section>
           <section>
             <TextField label="코치에게 덧붙일 말 (선택)">
-              <Textarea value={question} maxLength={300} rows={2} placeholder="누가 읽는 글인지 적어 주시면 도움이 돼요." onChange={(event) => setQuestion(event.target.value)} />
+              <Textarea value={question} maxLength={300} rows={2} placeholder="누가 읽는 글인지, 어떤 답을 받고 싶은지 알려 주세요." onChange={(event) => setQuestion(event.target.value)} />
             </TextField>
             <Label className="send-agree font-normal">
               <Checkbox checked={agreed} onCheckedChange={setAgreed} />
-              <span>원고 보관에 동의합니다. {keepText}</span>
+              <span>{sampleCourse ? "이 브라우저에 원고를 보관하는 데 동의합니다." : `원고 보관에 동의합니다. ${keepText}`}</span>
             </Label>
           </section>
           <div className="send-bar">
             {empty ? (
               <>
-                <p>첫 한 문단을 이미 보냈어요. 과정을 신청하면 이어서 보낼 수 있어요.</p>
+                <p>{sampleCourse ? "첫 문단을 이미 저장했습니다. 다음 문단을 쓰려면 코칭 과정 신청을 체험해 보세요." : "첫 문단을 이미 제출했습니다. 추가 첨삭을 원하시면 코칭 과정을 신청해 주세요."}</p>
                 <Link href="/courses" className="fc-button">
                   과정 고르기
                 </Link>
               </>
             ) : !me && !sampleCourse ? (
               <>
-                <p>로그인하면 적은 글 그대로 보낼 수 있어요.</p>
+                <p>로그인 후 작성한 원고를 이어서 보낼 수 있습니다.</p>
                 <Link href="/login" className="fc-button">
-                  로그인하고 보내기
+                  로그인하기
                 </Link>
               </>
             ) : (
@@ -131,12 +140,12 @@ export default function Send() {
                 <p role="status">
                   {desk.error ??
                     missing ??
-                    `${chosen!.day} ${chosen!.label}, ${allowance.minutes}분. ${allowance.source === "first" ? "첫 한 문단은 돈을 받지 않아요." : `${allowance.courseTitle}에서 한 번 씁니다.`}`}
+                    `${chosen!.day} ${chosen!.label} · ${allowance.minutes}분 · ${allowance.source === "first" ? "첫 문단 무료" : `${allowance.courseTitle} 1회 사용`}`}
                 </p>
                 <Button variant="plain" size="none" type="button" className="fc-button" disabled={Boolean(missing) || desk.isSaving} onClick={() => void send()}>
-                  {desk.isSaving ? "보내는 중" : "코치에게 보내기"}
+                  {desk.isSaving ? "저장 중" : sampleCourse ? "예약 체험하기" : "원고 보내고 예약하기"}
                 </Button>
-                {sampleCourse ? <small>지금은 실제로 보내지 않아요. 적은 글은 이 브라우저에만 남습니다.</small> : null}
+                {sampleCourse ? <small>{practiceNotice}</small> : null}
               </>
             )}
           </div>

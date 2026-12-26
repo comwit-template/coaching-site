@@ -1,3 +1,4 @@
+import { sampleCourse } from "@/lib/course-mode";
 import Link from "next/link";
 import { siteInfo } from "@/lib/site-info";
 import { siteText } from "@/lib/ui-text";
@@ -17,7 +18,7 @@ export function SiteFooter() {
           <Link href="/notices">{text.notices}</Link>
           <Link href="/account/orders">{text.orders}</Link>
         </nav>
-        <p className="fc-footer-info">
+        {!sampleCourse && <p className="fc-footer-info">
           {[siteInfo.address, siteInfo.hours, siteInfo.phone, siteInfo.email].filter(Boolean).join(" · ")}
           <br />
           {[
@@ -29,7 +30,7 @@ export function SiteFooter() {
           ]
             .filter(Boolean)
             .join(" · ")}
-        </p>
+        </p>}
       </div>
     </footer>
   );

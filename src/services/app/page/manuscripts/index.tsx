@@ -3,25 +3,32 @@
 import Link from "next/link";
 import { SheetLine } from "@/lib/components/sheet-line";
 import { Skeleton } from "@/lib/components/ui/skeleton";
-import { timesLabel } from "@/lib/manuscript/desk";
+import { sampleCourse } from "@/lib/course-mode";
+import { FIRST_MINUTES, practiceNotice } from "@/lib/manuscript/desk";
 import { readProof } from "@/lib/manuscript/proof";
 import { siteText } from "@/lib/ui-text";
 import { useManuscripts } from "@/services/app/state/manuscripts";
 
-// 읽는 상태: useManuscripts list(.suspend)·allowance(.suspend). 로그인하지 않았으면 라우트의 error.tsx 가 안내한다.
+// 읽는 상태: useManuscripts list·allowance. 로그인하지 않았으면 라우트의 error.tsx 가 안내한다.
 export default function Manuscripts() {
-  const desk = useManuscripts((state) => ({ list: state.list.suspend(), allowance: state.allowance.suspend() }));
+  const desk = useManuscripts((state) => ({
+    list: sampleCourse ? state.list.load() : state.list.suspend(),
+    allowance: sampleCourse ? state.allowance.load() : state.allowance.suspend(),
+  }));
+  if (desk.list.isError || desk.allowance.isError) throw new Error(desk.list.error ?? desk.allowance.error ?? "원고를 불러올 수 없습니다.");
+  if (desk.list.isLoading || desk.allowance.isLoading) return <ManuscriptsSkeleton />;
   const allowance = desk.allowance.data;
   return (
     <main className="fc-wrap fc-page">
       <SheetLine text={siteText.pages.manuscripts} />
+      {sampleCourse && <p className="send-info">{practiceNotice}</p>}
       <div className="mine-head">
         <p>
           {allowance.source === "first"
-            ? "첫 한 문단은 돈을 받지 않아요."
+            ? `첫 문단 무료 · ${FIRST_MINUTES}분`
             : allowance.source === "course"
-              ? `${allowance.courseTitle}, ${timesLabel(allowance.left)} 남았어요.`
-              : "보낼 수 있는 횟수를 모두 썼어요."}
+              ? `${allowance.courseTitle} · ${allowance.left}회 남음`
+              : "남은 코칭 횟수가 없습니다."}
         </p>
         <Link href={allowance.source === "none" ? "/courses" : "/send"} className="fc-button">
           {allowance.source === "none" ? "과정 고르기" : "한 문단 보내기"}
@@ -38,8 +45,8 @@ export default function Manuscripts() {
                   <p className="mine-body">{item.status === "returned" ? proof.clean : proof.original}</p>
                   <p className="mine-meta">
                     {item.status === "returned"
-                      ? `${item.returnedLabel}에 돌아옴, 고친 곳 ${proof.marks.length}군데`
-                      : `${item.startsLabel}에 만나요`}
+                      ? `${sampleCourse ? "" : `${item.returnedLabel} · `}수정 ${proof.marks.length}곳`
+                      : `${item.startsLabel} · ${item.minutes}분`}
                   </p>
                 </Link>
               </li>
@@ -47,7 +54,7 @@ export default function Manuscripts() {
           })}
         </ul>
       ) : (
-        <p className="mine-empty">아직 보낸 원고가 없어요.</p>
+        <p className="mine-empty">아직 원고가 없습니다.</p>
       )}
       <p className="band-more">
         <Link href="/account/courses" className="fc-more">

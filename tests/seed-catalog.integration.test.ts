@@ -28,6 +28,7 @@ import {
 import {
   presentBanner,
   presentCourseDetail,
+  presentInstructor,
   presentNotice,
   presentProductDetail,
   presentProof,
@@ -201,4 +202,27 @@ it("keeps the owner's edits when it runs again", async () => {
   expect((await catalogRepository.findInstructors()).length).toBe(
     sampleData.instructors.length,
   );
+});
+
+it("keeps a coach profile without a portrait and supports adding and removing one", async () => {
+  await seedCatalog(await uploaded());
+  const read = async () => presentInstructor((await catalogRepository.findInstructors())[0]);
+  const { id, name, title, bio, image } = await read();
+  expect(image).toBeNull();
+  const profile = { id, name, title, bio };
+  const storageKey = "instructors/portrait.webp";
+  const portrait = { url: "https://assets.invalid/" + storageKey, width: 800, height: 1000 };
+  await context.db!.insert(schema.mediaAssets).values({
+    id: uuid(),
+    storageKey,
+    status: "ready",
+    image: JSON.stringify(portrait),
+    ownerId: "owner",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  await catalogRepository.saveInstructor({ ...profile, image: portrait }, "owner");
+  expect(await read()).toMatchObject({ ...profile, image: portrait });
+  await catalogRepository.saveInstructor({ ...profile, image: null }, "owner");
+  expect(await read()).toMatchObject({ ...profile, image: null });
 });

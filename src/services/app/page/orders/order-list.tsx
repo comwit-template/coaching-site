@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleCourse } from "@/lib/course-mode";
 import Link from "next/link";
 import { useOrders } from "@/services/app/state/orders";
 import { siteText, courseText } from "@/lib/ui-text";
@@ -34,7 +35,7 @@ export function OrderList() {
               <Link href={`/account/orders/${order.id}`}>
                 <strong>{order.itemTitle}</strong>
                 <span>
-                  {order.totalLabel} · {order.statusLabel} · {order.createdLabel}
+                  {sampleCourse ? "신청 체험 · 결제 없음" : `${order.totalLabel} · ${order.statusLabel}`} · {order.createdLabel}
                 </span>
               </Link>
             </li>

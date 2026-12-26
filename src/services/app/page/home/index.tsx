@@ -30,8 +30,8 @@ export default function Home() {
       {wide && phone ? <ManuscriptHero wide={wide} phone={phone} /> : null}
       {samples.length ? <SamplesSection samples={samples} /> : null}
       <WriteSection />
-      {desk ? <DeskSection banner={desk} /> : null}
       <ProgramsSection courses={courses.filter((course) => course.sessions > 0)} />
+      {desk ? <DeskSection banner={desk} /> : null}
       {coach ? <CoachSection coach={coach} lectures={courses.filter((course) => course.sessions === 0)} /> : null}
     </main>
   );

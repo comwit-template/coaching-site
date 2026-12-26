@@ -151,7 +151,7 @@ function returnedManuscript(): ManuscriptView | null {
     minutes: 20,
     courseTitle: null,
     status: "returned",
-    statusLabel: manuscriptStatus.returned,
+    statusLabel: "교정 사례",
     marks: draftMarks(returnedItem.body, returnedItem.marks),
     letter: returnedItem.letter,
     sentLabel: dayLabel(seoulDate(met - 3 * DAY)),
@@ -174,7 +174,7 @@ function presentManuscript(item: SavedManuscript): ManuscriptView {
     minutes: item.minutes,
     courseTitle: item.courseId ? findCourse(item.courseId).title : null,
     status: item.status,
-    statusLabel: manuscriptStatus[item.status],
+    statusLabel: item.status === "sent" ? "예약 체험" : item.status === "canceled" ? "예약 체험 취소" : manuscriptStatus[item.status],
     marks: [],
     letter: "",
     sentLabel: dayLabel(seoulDate(item.sentAt)),
@@ -212,9 +212,9 @@ export function presentAllowance(): AllowanceView {
 export function sendManuscript(input: ManuscriptInput) {
   const { manuscripts } = load();
   const allowance = presentAllowance();
-  if (allowance.source === "none") throw new Error("남은 횟수가 없어요. 과정을 신청하면 이어서 보낼 수 있어요.");
+  if (allowance.source === "none") throw new Error("남은 횟수가 없습니다. 추가 첨삭은 코칭 과정을 신청한 후 이용할 수 있습니다.");
   if (manuscripts.filter((item) => item.status === "sent" && Date.parse(item.startsAt) > Date.now()).length >= WAITING_LIMIT)
-    throw new Error("보낸 원고를 먼저 돌려받은 다음에 보내 주세요.");
+    throw new Error("예약 체험은 한 번에 두 건까지 가능합니다. 예약을 취소하거나 선택한 시간이 지난 뒤 다시 시도해 주세요.");
   if (!isOpen(presentSlots(), input.startsAt)) throw new Error("이미 찬 시간이에요. 다른 시간을 골라 주세요.");
   const now = Date.now();
   const id = `sent-${now}`;

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCatalog } from "@/services/app/state/catalog";
 import { formatWon, LESSON_REFUND_SHORT, SESSION_REFUND_SHORT, usedWon } from "@/lib/course";
-import { timesLabel } from "@/lib/manuscript/desk";
 import { promiseText, siteInfo } from "@/lib/site-info";
 import { SessionCells } from "@/services/app/_components/session-cells";
 import { Photo } from "@/services/app/_components/photo";
@@ -73,7 +72,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
       </Link>
     ) : (
       <Link href={`/checkout/course/${course.id}`} className="fc-button">
-        {course.isFree ? "무료로 보기" : "신청하기"}
+        {course.isFree ? "무료 신청하기" : "신청하기"}
       </Link>
     )
   ) : bones ? (
@@ -104,7 +103,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
           {course.summary ? <p className="work-summary">{course.summary}</p> : null}
           <p className="work-meta">
             {coaching
-              ? `${timesLabel(course.sessions)} 만나고 한 번에 ${course.sessionMinutes}분 걸려요.`
+              ? `총 ${course.sessions}회 · 회당 ${course.sessionMinutes}분 · 1회 한 문단`
               : [`레슨 ${course.lessonCount}개`, course.totalDurationLabel, course.reviewCount > 0 ? `★ ${course.ratingLabel} (${course.reviewCount})` : null].filter(Boolean).join(", ")}
           </p>
           <div className="work-buy">
@@ -125,7 +124,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
               {coaching ? (
                 <>
                   <div>
-                    <dt>횟수를 쓰는 기간</dt>
+                    <dt>코칭 이용 기간</dt>
                     <dd>{siteInfo.period}</dd>
                   </div>
                   <div>
@@ -135,8 +134,8 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
                   <div>
                     <dt>환불</dt>
                     <dd>
-                      {SESSION_REFUND_SHORT} 한 번 쓰고 그만두면{" "}
-                      {formatWon(course.salePrice - usedWon(course.salePrice, course.sessions, 1))}을 돌려드려요.
+                      {SESSION_REFUND_SHORT} 1회 이용 후 환불액은{" "}
+                      {formatWon(course.salePrice - usedWon(course.salePrice, course.sessions, 1))}입니다.
                     </dd>
                   </div>
                   <div>
@@ -148,7 +147,7 @@ export default function CourseDetail({ courseId }: { courseId: string | undefine
                 <>
                   {siteInfo.access ? (
                     <div>
-                      <dt>볼 수 있는 기간</dt>
+                      <dt>수강 기간</dt>
                       <dd>{siteInfo.access}</dd>
                     </div>
                   ) : null}

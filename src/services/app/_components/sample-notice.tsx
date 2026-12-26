@@ -7,8 +7,7 @@ export function SampleNotice({ title }: { title: string }) {
     <main className="fc-narrow">
       <h1 className="fc-page-title">{title}</h1>
       <p className="mb-6 text-body text-soft-foreground">
-        지금은 로그인하지 않아도 모두 볼 수 있어요. 신청한 과정과 보낸 원고는 이
-        브라우저에 남습니다.
+        로그인 없이 체험할 수 있습니다. 원고와 체험 내역은 이 브라우저에만 저장하며 실제 신청, 예약, 결제는 진행하지 않습니다.
       </p>
       <Button asChild>
         <Link href="/send">한 문단 보내기</Link>

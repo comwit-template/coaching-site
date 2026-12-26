@@ -24,9 +24,9 @@ export function ProofReader({ body, marks, minRows = 0, children }: { body: stri
     <div className="reader" data-view={view}>
       <div className="reader-main">
         <div className="reader-bar">
-          <div className="reader-switch" role="group" aria-label="보는 방법">
+          {proof.marks.length > 0 ? <div className="reader-switch" role="group" aria-label="보는 방법">
             <button type="button" aria-pressed={view === "marked"} onClick={() => setView("marked")}>
-              고친 자국
+              교정 부호
             </button>
             <button
               type="button"
@@ -38,7 +38,7 @@ export function ProofReader({ body, marks, minRows = 0, children }: { body: stri
             >
               고친 글만
             </button>
-          </div>
+          </div> : <span>원문</span>}
           <p>
             {proof.cells.length}자{view === "clean" ? ` → ${proof.cleanLength}자` : ""}
           </p>
@@ -78,7 +78,7 @@ export function ProofReader({ body, marks, minRows = 0, children }: { body: stri
                 <p>{mark.reason}</p>
               </>
             ) : (
-              <p>파란 자국을 누르면 고친 이유가 나와요.</p>
+              <p>파란 교정 부호를 누르면 수정 이유를 볼 수 있습니다.</p>
             )}
           </div>
           <button type="button" aria-label="다음 이유" onClick={() => step(1)}>

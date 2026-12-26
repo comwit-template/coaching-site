@@ -8,7 +8,8 @@ export const LEAD_HOURS = 24;
 export const FIRST_MINUTES = 20;
 /** 만난 날부터 며칠 뒤에 원고를 지우는지. */
 export const KEEP_DAYS = 90;
-export const keepText = `보낸 글은 코치만 봅니다. 만난 날부터 ${KEEP_DAYS}일이 지나면 지웁니다.`;
+export const keepText = `보낸 글은 코치만 읽고 코칭일로부터 ${KEEP_DAYS}일 후에 지웁니다.`;
+export const practiceNotice = "원고와 선택한 시간은 이 브라우저에만 저장합니다. 코치에게 원고를 보내거나 실제로 예약하지 않습니다.";
 /** 답을 기다리는 원고는 한 사람에 두 장까지. */
 export const WAITING_LIMIT = 2;
 
@@ -23,7 +24,7 @@ export const concerns: { id: Concern; label: string; hint: string }[] = [
 ];
 export const concernLabel = (id: Concern) => concerns.find((item) => item.id === id)?.label ?? "";
 
-export const manuscriptStatus = { sent: "코치가 읽는 중", returned: "돌아옴", canceled: "취소함" } as const;
+export const manuscriptStatus = { sent: "예약 완료", returned: "교정 완료", canceled: "예약 취소" } as const;
 
 /** 한국 날짜 하루를 YYYY-MM-DD 로. 어디서 열어도 한국 시간으로 센다. */
 export const seoulDate = (time: Date | number) => new Date(Number(time) + 9 * HOUR).toISOString().slice(0, 10);

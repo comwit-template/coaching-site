@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { Button } from "@/lib/components/ui/button";
 import { ProofSheet, type ProofSheetHandle } from "@/lib/components/proof-sheet";
-import { readProof } from "@/lib/manuscript/proof";
+import { readProof, SHEET_CELLS } from "@/lib/manuscript/proof";
 import { siteInfo } from "@/lib/site-info";
 import type { ProofView } from "@/lib/course";
+import { FIRST_MINUTES } from "@/lib/manuscript/desk";
 
-/** 오른쪽 여백의 메모 세 줄이 메뉴다. */
 const memos = [
-  { href: "/send", lines: ["한 문단만", "보내 보세요"] },
-  { href: "/samples", lines: ["어떻게 고치는지", "먼저 읽기"] },
-  { href: "/courses", lines: ["몇 번 만나고", "얼마인지"] },
+  { href: "/samples", label: "교정 사례" },
+  { href: "/courses", label: "과정과 가격" },
 ];
 
 /**
@@ -99,17 +98,21 @@ export function ManuscriptHero({ wide, phone }: { wide: ProofView; phone: ProofV
                   aria-hidden="true"
                   style={{ "--invite-row": Math.ceil(proof.cleanLength / (i ? 10 : 20)) + 1 } as React.CSSProperties}
                 >
-                  이제 보내 보세요
+                  내 문단 쓰기
                 </Link>
               </ProofSheet>
             </div>
           ))}
         </div>
         <nav className="hero-memos" aria-label="코치의 메모">
+          <div className="hero-offer">
+            <p>업무 글 한 문단을 함께 고칩니다</p>
+            <span>첫 문단 무료 · {FIRST_MINUTES}분 · 최대 {SHEET_CELLS}자</span>
+            <Link href="/send" className="fc-button">첫 문단 무료로 시작하기</Link>
+          </div>
           {memos.map((memo) => (
             <Link key={memo.href} href={memo.href}>
-              {memo.lines[0]} <br className="hero-break" />
-              {memo.lines[1]}
+              {memo.label}
               <svg viewBox="0 0 150 12" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M2 7C34 3 62 9 96 5S136 4 148 6" pathLength={1} />
               </svg>

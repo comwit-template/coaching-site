@@ -332,8 +332,8 @@ export const manuscriptBody = z
   .string()
   .max(4000)
   .transform((value) => toCells(value).join(""))
-  .refine((value) => toCells(value).filter((cell) => !isBlank(cell)).length >= 10, "열 글자는 넘게 적어 주세요.")
-  .refine((value) => toCells(value).length <= SHEET_CELLS, `한 번에 ${SHEET_CELLS}자까지 보낼 수 있어요.`);
+  .refine((value) => toCells(value).filter((cell) => !isBlank(cell)).length >= 10, "공백을 제외하고 10자 이상 입력해 주세요.")
+  .refine((value) => toCells(value).length <= SHEET_CELLS, `공백을 포함해 최대 ${SHEET_CELLS}자까지 입력할 수 있습니다.`);
 export const concernSchema = z.enum(["long", "awkward", "start"]);
 export const manuscriptSchema = z.object({
   body: manuscriptBody,

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import { sampleCourse } from "@/lib/course-mode";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useOrders } from "@/services/app/state/orders";
@@ -12,8 +13,8 @@ import { Skeleton } from "@/lib/components/ui/skeleton";
 // 읽는 상태: useSearchParams(Suspense 필수) + useOrders detail(.load(order)) — order 가 있을 때만.
 const MESSAGES = {
   success: "결제가 완료됐습니다. 바로 수강할 수 있습니다.",
-  review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해주세요.",
-  failed: "결제가 완료되지 않았습니다. 다시 시도해주세요.",
+  review: "결제 확인 중입니다. 잠시 뒤 결제 내역에서 상태를 확인해 주세요.",
+  failed: "결제가 완료되지 않았습니다. 다시 시도해 주세요.",
 } as const;
 export default function CheckoutResult() {
   return (
@@ -36,7 +37,7 @@ function ResultBody() {
     detail: orderId ? state.detail.load(orderId) : state.detail,
   }));
   const message =
-    payment && payment in MESSAGES
+    sampleCourse ? "체험 중에는 실제로 결제하지 않습니다." : payment && Object.hasOwn(MESSAGES, payment)
       ? MESSAGES[payment as keyof typeof MESSAGES]
       : "결제 결과를 확인할 수 없습니다.";
   const order = orderId ? orders.detail.data : null;

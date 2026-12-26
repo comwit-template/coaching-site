@@ -14,7 +14,7 @@ export function Photo({
   eager?: boolean;
 }) {
   return (
-    <span className={cn("photo", className)}>
+    <span className={cn("photo", className)} aria-hidden={image ? undefined : true}>
       {image ? (
         <img
           src={image.url}

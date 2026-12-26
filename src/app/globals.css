@@ -99,7 +99,7 @@
   --top: 30px;
   --foot: 58px;
   --left: clamp(20px, 2.4vw, 44px);
-  --side: clamp(168px, 15.4vw, 300px);
+  --side: clamp(248px, 20vw, 350px);
   --hero-cell: max(
     34px,
     min(
@@ -127,35 +127,32 @@
   display: none;
 }
 .hero-memos {
-  position: relative;
   align-self: center;
-  height: var(--sheet-height);
-  font-family: var(--hand);
+  display: grid;
+  justify-items: start;
+  gap: clamp(26px, 6vh, 70px);
   color: var(--pen);
 }
-.hero-memos a {
-  position: absolute;
-  left: 0;
-  display: block;
-  max-width: 100%;
-  padding: 6px 4px 12px 0;
-  font-size: clamp(30px, 3vw, 54px);
-  white-space: nowrap;
-  line-height: 0.92;
-  letter-spacing: -0.01em;
-  transform: rotate(-2.2deg);
-  transform-origin: 0 50%;
+.hero-offer {
+  display: grid;
+  gap: 16px;
+  color: var(--ink);
 }
-.hero-memos a:nth-child(1) {
-  top: 0;
+.hero-offer p {
+  max-width: 8em;
+  font: 600 clamp(23px, 2.1vw, 36px)/1.55 var(--type);
+  word-break: keep-all;
 }
-.hero-memos a:nth-child(2) {
-  top: 40%;
-  transform: rotate(-1.2deg);
+.hero-offer span {
+  color: var(--ink-soft);
+  font-size: clamp(14px, 1.1vw, 17px);
 }
-.hero-memos a:nth-child(3) {
-  top: 80.6%;
-  transform: rotate(-2.6deg);
+.hero-offer .fc-button {
+  padding-inline: 16px;
+}
+.hero-memos > a {
+  font: clamp(32px, 3vw, 52px)/1 var(--hand);
+  transform: rotate(-2deg);
 }
 .hero-memos svg {
   display: block;
@@ -235,6 +232,7 @@
     --side: 0px;
     --top: 26px;
     --left: 28px;
+    --hero-cell: calc((100vw - 56px) / 20);
     display: flex;
     flex-direction: column;
     padding-right: 28px;
@@ -243,7 +241,7 @@
   .hero-paper {
     --paper-height: max(
       100svh,
-      calc(var(--sheet-height) + var(--top) + var(--foot) + 130px + var(--tabs-height))
+      calc(var(--sheet-height) + var(--top) + var(--foot) + 188px + var(--tabs-height))
     );
   }
   .hero-sheet {
@@ -256,23 +254,31 @@
     margin-inline: auto;
   }
   .hero-memos {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    align-self: auto;
-    width: calc(var(--hero-cell) * var(--cols));
-    height: auto;
-    margin: 18px auto 0;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    justify-items: center;
+    gap: 10px 28px;
+    margin: auto 0;
+    padding-block: 14px;
   }
-  .hero-memos a {
-    position: static;
-    font-size: clamp(40px, 7vw, 62px);
+  .hero-offer {
+    grid-column: 1 / -1;
+    gap: 7px;
+    text-align: center;
+  }
+  .hero-offer p {
+    max-width: none;
+    font-size: clamp(18px, 4.8vw, 24px);
+    line-height: 1.35;
+  }
+  .hero-offer .fc-button {
+    min-height: 44px;
+  }
+  .hero-memos > a {
+    font-size: 28px;
+    padding: 3px 0;
   }
   .hero-memos svg {
-    width: 210px;
-  }
-  .hero-break {
     display: none;
   }
 }
@@ -286,10 +292,10 @@
     --top: 0px;
     --foot: 50px;
     --left: 16px;
-    --hero-cell: calc((100vw - 32px) / 10);
+    --hero-cell: min(calc((100vw - 32px) / 10), max(28px, calc((100svh - var(--tabs-height) - var(--foot) - 186px) / 15.74)));
     --paper-height: max(
       calc(100svh - var(--tabs-height)),
-      calc(var(--sheet-height) + var(--foot) + 142px)
+      calc(var(--sheet-height) + var(--foot) + 186px)
     );
     display: flex;
     flex-direction: column;
@@ -309,18 +315,10 @@
     order: -1;
     margin: 0;
   }
-  .hero-memos {
-    margin: 8px 0 0;
-  }
-  .hero-memos a {
-    padding: 3px 0;
-    font-size: clamp(31px, 8.6vw, 36px);
-  }
-  .hero-memos svg {
-    display: none;
+  .hero-foot {
+    align-self: center;
   }
 }
-
 /* ── 뼈대 ────────────────────────────────────────────────────── */
 .imprint {
   display: inline-flex;
@@ -452,6 +450,10 @@
   display: block;
   overflow: hidden;
   background: var(--fill);
+}
+.photo[aria-hidden="true"] {
+  border: 1px solid var(--line);
+  background: linear-gradient(to bottom right, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px)) #f9f9f8;
 }
 .photo img {
   width: 100%;
@@ -918,6 +920,16 @@
 }
 .send-agree > :first-child {
   margin-top: 2px;
+}
+.send-info {
+  margin-block: 12px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.send-info span {
+  display: block;
 }
 .send-bar {
   display: grid;
@@ -1766,6 +1778,13 @@
   .work-head,
   .work-head:not([data-coaching]) {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-band .photo,
+  .coach .photo {
+    width: min(38vw, 174px);
+  }
+  .coach-ways .photo {
+    max-width: 146px;
   }
   .work-head .photo {
     order: -1;

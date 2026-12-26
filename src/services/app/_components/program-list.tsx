@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import type { CourseSummary } from "@/lib/course";
-import { timesLabel } from "@/lib/manuscript/desk";
 import { SessionCells } from "./session-cells";
 
 /** 코칭 과정. 만나는 횟수만큼 칸이 있다. */
@@ -16,7 +15,7 @@ export function ProgramList({ courses }: { courses: CourseSummary[] }) {
             <SessionCells count={course.sessions} />
             <p className="programs-summary">{course.summary}</p>
             <p className="programs-time">
-              {timesLabel(course.sessions)}, 한 번에 {course.sessionMinutes}분
+              총 {course.sessions}회 · 회당 {course.sessionMinutes}분
             </p>
             <p className="programs-price">
               {course.originalPriceLabel ? <s>{course.originalPriceLabel}</s> : null}

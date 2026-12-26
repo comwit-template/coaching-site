@@ -26,7 +26,7 @@ export default function Lectures() {
   return (
     <main className="fc-wrap fc-page">
       <SheetLine text={siteText.pages.lectures} />
-      <p className="page-lead">한 편에 십 분에서 이십 분. 원고를 보내기 전에 보면 혼자 고칠 수 있는 말이 꽤 줄어들어요.</p>
+      <p className="page-lead">메일 제목부터 긴 문장을 나누는 법까지, 업무 글로 연습합니다.</p>
       <LectureList courses={catalog.list.data.items} />
       {catalog.products.data.items.map((product) => (
         <section key={product.id} className="bundle">
@@ -41,7 +41,7 @@ export default function Lectures() {
           </Link>
         </section>
       ))}
-      <p className="page-note">{[siteInfo.access && `볼 수 있는 기간은 ${siteInfo.access}입니다.`, LESSON_REFUND_SHORT].filter(Boolean).join(" ")}</p>
+      <p className="page-note">{[siteInfo.access && `수강 기간은 ${siteInfo.access}입니다.`, LESSON_REFUND_SHORT].filter(Boolean).join(" ")}</p>
     </main>
   );
 }

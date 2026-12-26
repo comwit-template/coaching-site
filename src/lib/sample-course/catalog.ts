@@ -68,7 +68,7 @@ const categories: CategoryView[] = groups.map(({ id, name }) => ({
 }));
 const instructors: InstructorView[] = teachers.map((teacher) => ({
   ...teacher,
-  image: picture(teacher.image),
+  image: teacher.image ? picture(teacher.image) : null,
 }));
 
 const total = (lessons: SampleLesson[]) =>

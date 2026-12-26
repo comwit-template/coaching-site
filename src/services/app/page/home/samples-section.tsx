@@ -12,8 +12,8 @@ export function SamplesSection({ samples }: { samples: ProofView[] }) {
   return (
     <section className="band fc-wrap">
       <div className="band-head">
-        <h2 className="fc-title">왜 고쳤는지 하나씩 적어 드려요</h2>
-        <div className="picks" role="group" aria-label="견본 고르기">
+        <h2 className="fc-title">교정 전후와 수정 이유</h2>
+        <div className="picks" role="group" aria-label="교정 사례 고르기">
           {samples.map((item) => (
             <Button key={item.id} variant="plain" size="none" type="button" aria-pressed={item.id === sample.id} onClick={() => setId(item.id)}>
               {item.kind || item.title}
@@ -24,7 +24,7 @@ export function SamplesSection({ samples }: { samples: ProofView[] }) {
       <ProofReader key={sample.id} body={sample.body} marks={sample.marks} />
       <p className="band-more">
         <Link href="/samples" className="fc-more">
-          견본 모두 읽기
+          교정 사례 모두 보기
         </Link>
       </p>
     </section>

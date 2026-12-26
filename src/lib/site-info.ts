@@ -18,10 +18,10 @@ export const siteInfo = {
   phone: "00-0000-0000",
   email: "hello@example.com",
   /** 만나는 방법. */
-  meeting: "화상으로 만납니다. 카메라는 켜지 않아도 돼요.",
+  meeting: "화상으로 만납니다. 카메라는 켜지 않아도 됩니다.",
   /** 짧은 강의를 볼 수 있는 기간. 비우면 나오지 않는다. */
   access: "신청한 날부터 1년",
   /** 코칭 과정의 횟수를 쓸 수 있는 기간. */
   period: "신청한 날부터 6개월",
 } as const;
-export const promiseText = "대신 써 드리지는 않습니다. 합격이나 승진, 출간을 약속하지도 않아요.";
+export const promiseText = "대필은 하지 않으며 합격, 승진, 출간을 보장하지 않습니다.";
